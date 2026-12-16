@@ -4,6 +4,8 @@ STEM Move là trò chơi đố vui vận động bằng tiếng Việt cho một
 
 Ứng dụng viết bằng C++20, chạy nhận diện trên CPU và có chế độ chơi thử riêng khi chưa có camera. Xem [hướng dẫn cho người chơi và giáo viên](HUONG-DAN.txt) và [10 câu STEM mẫu](assets/stem.json).
 
+[**Tải bản 1.2.0**](https://github.com/ttthanh154/stem-move/releases/tag/v1.2.0) · [Bộ cài Windows](https://github.com/ttthanh154/stem-move/releases/download/v1.2.0/setup.exe) · [Linux x64](https://github.com/ttthanh154/stem-move/releases/download/v1.2.0/STEM-Move-Linux-x64.tar.gz) · [Video giao diện](https://github.com/ttthanh154/stem-move/releases/download/v1.2.0/STEM-Move-1.2.0-HUD.mp4)
+
 ![Menu chính STEM Move với robot PY Talents](docs/Menu.png)
 
 ## Chơi bằng camera
@@ -48,13 +50,13 @@ Dùng các tệp trong bản phát hành **1.2.0**. Nếu tự biên dịch từ
 
 | Hệ điều hành | Tệp | Cách chạy |
 | --- | --- | --- |
-| Windows 10/11 x64 | `setup.exe` | Chạy bộ cài cho tài khoản hiện tại rồi mở **STEM Move** trong Start. |
-| Windows x64, bản di động | `STEM-Move-Windows-x64.zip` | Giải nén toàn bộ rồi mở `STEM-Move.exe`. |
-| Linux x86-64 | `STEM-Move-Linux-x64.tar.gz` | Giải nén rồi chạy `./STEM-Move` trong thư mục trò chơi. |
+| Windows 10/11 x64 | [setup.exe](https://github.com/ttthanh154/stem-move/releases/download/v1.2.0/setup.exe) | Chạy bộ cài cho tài khoản hiện tại rồi mở **STEM Move** trong Start. |
+| Windows x64, bản di động | [STEM-Move-Windows-x64.zip](https://github.com/ttthanh154/stem-move/releases/download/v1.2.0/STEM-Move-Windows-x64.zip) | Giải nén toàn bộ rồi mở `STEM-Move.exe`. |
+| Linux x86-64 | [STEM-Move-Linux-x64.tar.gz](https://github.com/ttthanh154/stem-move/releases/download/v1.2.0/STEM-Move-Linux-x64.tar.gz) | Giải nén rồi chạy `./STEM-Move` trong thư mục trò chơi. |
 
 - **Windows** cần [Microsoft Visual C++ Redistributable x64](https://aka.ms/vs/17/release/vc_redist.x64.exe) cho ONNX Runtime. Nếu máy thiếu thư viện này, màn hình cuối của bộ cài có liên kết tải từ Microsoft. Bộ cài chưa ký số. Cài mặc định vào `%LOCALAPPDATA%\Programs\PY Talents\STEM Move`.
 - **Linux** cần môi trường đồ họa, glibc từ 2.34 và `libstdc++.so.6`. Nếu quyền chạy bị mất sau khi giải nén, dùng `chmod +x STEM-Move`.
-- Giữ thư mục `assets`, SDL3 và ONNX Runtime cạnh tệp thực thi. Kiểm tra bộ cài trên PowerShell bằng `Get-FileHash .\setup.exe -Algorithm SHA256` rồi đối chiếu với `SHA256SUMS.txt` của cùng phiên bản.
+- Giữ thư mục `assets`, SDL3 và ONNX Runtime cạnh tệp thực thi. Kiểm tra bộ cài trên PowerShell bằng `Get-FileHash .\setup.exe -Algorithm SHA256` rồi đối chiếu với [SHA256SUMS.txt](https://github.com/ttthanh154/stem-move/releases/download/v1.2.0/SHA256SUMS.txt) của cùng phiên bản.
 
 ## Cấu hình trò chơi
 
