@@ -1,49 +1,60 @@
-# STEM Move 1.1.1 · PY Talents
+# STEM Move 1.2.0 · PY Talents
 
-Trò chơi đố vui vận động bằng tiếng Việt cho một người trên Windows và Linux x64. Khi câu hỏi xuất hiện, người chơi bước sang trái, vào giữa hoặc sang phải để chọn A, B hoặc C. Game nhận diện vị trí cơ thể trên CPU. Có thể thử một lượt bằng bàn phím và chuột khi chưa có camera.
+STEM Move là trò chơi đố vui vận động bằng tiếng Việt cho một người trên Windows và Linux x64. **Đọc câu hỏi, bước cả hai chân vào ô đáp án rồi đứng yên để xác nhận.** Phiên bản 1.2.0 nhận diện tư thế toàn thân và vị trí hai bàn chân bằng camera. Mỗi câu cần một lần chuyển ô mới.
 
-STEM Move là ứng dụng C++20 độc lập, có bộ cài và thư mục dữ liệu riêng. Xem [hướng dẫn cho người chơi và giáo viên](HUONG-DAN.txt) và [10 câu STEM mẫu](assets/stem.json).
-
-[**Tải game**](https://github.com/ttthanh154/stem-move/releases/latest) · [Video chơi thử](https://github.com/ttthanh154/stem-move/releases/latest/download/STEM-Move.mp4) · [Mã kiểm tra SHA-256](https://github.com/ttthanh154/stem-move/releases/latest/download/SHA256SUMS.txt)
+Ứng dụng viết bằng C++20, chạy nhận diện trên CPU và có chế độ chơi thử riêng khi chưa có camera. Xem [hướng dẫn cho người chơi và giáo viên](HUONG-DAN.txt) và [10 câu STEM mẫu](assets/stem.json).
 
 ![Menu chính STEM Move với robot PY Talents](docs/Menu.png)
 
-## Nhận diện PY Talents 1.1.1
+## Chơi bằng camera
 
-Logo ngang giữ nguyên chữ và hai mảng đỏ, vàng trên menu, bảng điểm, cài đặt, trình soạn đề và màn kết quả. Bản hai dòng trên ngực robot dùng cùng các đường nét từ [brand.svg](scripts/brand.svg). Chạy `node scripts/mascot.cjs` để kết xuất các phiên bản ngang và `blender -b -t 3 -P scripts/hero.py` để dựng robot với huy hiệu hai dòng.
+### Đặt camera và thử ba ô
 
-## Giao diện 1.1
+1. Chọn nơi có sàn phẳng, khô, đủ chỗ bước sang hai bên. Dọn ghế và dây điện khỏi lối đi. Chơi từng người một, bước ngang vừa sức, không cần nhảy.
+2. Cố định camera theo chiều ngang, hướng thẳng vào người chơi. Chiếu sáng từ phía trước. Vào **Cài đặt → Camera**, chọn nguồn rồi bấm **Xem thử**. Nếu hình di chuyển ngược hướng mong muốn, đổi **Lật gương**.
+3. Đứng thẳng, mặt hướng về camera. Căn để cơ thể chiếm khoảng hai phần ba chiều cao khung hình. Chừa khoảng trống trên đầu và một dải sàn dưới cả hai bàn chân. Thử bước qua cả ba ô để chắc chắn camera vẫn thấy rõ từ đầu tới chân ở hai bên.
+4. Khi đã đứng gọn trong một ô, chọn **Chơi ngay** hoặc nhấn **Enter**. Từ menu chính, **Chơi ngay** dùng nguồn camera đã chọn. Đứng yên khoảng một giây rồi giữ tư thế suốt ba giây đếm ngược.
 
-Chữ lớn ở đầu màn hình giúp đọc câu hỏi từ xa. Trong lúc bạn giữ vị trí, ô đáp án nâng lên, đồng hồ đếm thời gian còn lại và vạch bên dưới chạy từ trái sang phải. Khi có kết quả, màu xanh chanh đánh dấu đáp án đúng. Màu đỏ đánh dấu lựa chọn sai.
+### Chọn đáp án
 
-Góc trên bên phải menu có nút âm thanh và toàn màn hình. Phiên bản 1.1 dùng lại bộ đề và cài đặt đã lưu của bản 1.0.
+![Màn hình chọn đáp án bằng vị trí hai chân trong STEM Move](docs/Chon-dap-an.png)
+
+*Ảnh chụp màn hình STEM Move 1.2.0 khi kiểm thử nhận diện toàn thân. Trò chơi nhận ảnh người đứng do AI tạo làm nguồn hình đầu vào.*
+
+**Đợi câu hỏi xuất hiện rồi mới bước.** A ở bên trái màn hình, B ở giữa, C bên phải. Bước ngang sang ô muốn chọn, đưa chân còn lại theo và đứng thẳng. Giữ cả hai bàn chân, mắt cá và hông trong cùng ô, cách xa vạch chia. Khi đồng hồ giữ vị trí bắt đầu, đứng yên đến lúc game chốt đáp án, mặc định hai giây.
+
+**Đã đứng sẵn trong ô đúng?** Ví dụ, bạn đang ở B và muốn chọn B. Sau khi câu hỏi hiện ra, bước cả hai chân sang A hoặc C. Đợi tín hiệu bắt đầu giữ vị trí ở ô đó, rồi quay lại B **trước khi ô bên cạnh được chốt**. Đứng yên ở B đến khi đủ thời gian. Cách này cũng áp dụng khi hai câu liên tiếp có cùng đáp án. Khi mới tập, đặt **Giữ vị trí để chọn** thành 3 giây để có thêm thời gian quay lại.
+
+Mỗi câu đúng cộng 100 điểm. Sai hoặc hết giờ được 0 điểm. Game hiện đáp án rồi tự chuyển câu.
+
+### Khi đồng hồ giữ vị trí chưa chạy
+
+| Dấu hiệu | Cách xử lý |
+| --- | --- |
+| Chưa đếm ngược hoặc đếm lại | Đứng thẳng, hai chân chạm sàn, cách xa vạch chia. Lùi lại nếu ảnh cắt đầu hoặc bàn chân. Tiến lại gần nếu người quá nhỏ. |
+| Đã di chuyển mà ô chưa được chọn | Bước hẳn sang ô khác bằng cả hai chân. Vẫy tay, nghiêng người, nhấc một chân hoặc xê dịch trong ô cũ đều chưa đủ. |
+| Tiến độ giữ vị trí trở về đầu | Đặt hai chân và hông gọn trong cùng ô. Đứng vắt qua vạch, khuỵu gối sâu hoặc đổi ô sẽ ngắt thời gian giữ. |
+| Vừa ra khỏi hình, bị che khuất hoặc mất tín hiệu | Đứng lại cho camera nhận đủ toàn thân, sau đó bước sang ô khác để chọn lại. Nếu hình vẫn chạy nhưng mất dấu người, đồng hồ câu hỏi vẫn đếm. |
+
+**Esc** hoặc **phím cách** tạm dừng và tiếp tục. Game ngắt camera khi tạm dừng. Khi tiếp tục, chờ nhận diện lại rồi thực hiện bước mới. **F11** bật hoặc tắt toàn màn hình. Ở màn kết quả, **Enter** chơi lại và **Esc** về menu chính.
+
+## Chơi thử không cần camera
+
+Chọn **Chơi thử bằng phím** từ menu. Khi câu hỏi hiện lên, dùng **A / ←** cho ô A, **W / ↑** cho ô B, **D / →** cho ô C hoặc bấm trực tiếp vào ô. Robot sẽ di chuyển và giữ vị trí. Chọn lại sau mỗi câu, kể cả khi đáp án lặp lại. Các phím chọn ô và thao tác bấm vào đáp án chỉ hoạt động trong chế độ chơi thử.
 
 ## Cài đặt
 
+Dùng các tệp trong bản phát hành **1.2.0**. Nếu tự biên dịch từ mã nguồn, hãy xem [cách đóng gói](#biên-dịch-từ-mã-nguồn).
+
 | Hệ điều hành | Tệp | Cách chạy |
 | --- | --- | --- |
-| Windows 10/11 x64 | [setup.exe](https://github.com/ttthanh154/stem-move/releases/latest/download/setup.exe) | Chạy bộ cài cho tài khoản hiện tại rồi mở **STEM Move** trong Start. |
-| Windows x64, bản di động | [STEM-Move-Windows-x64.zip](https://github.com/ttthanh154/stem-move/releases/latest/download/STEM-Move-Windows-x64.zip) | Giải nén toàn bộ rồi mở `STEM-Move.exe`. |
-| Linux x86-64 | [STEM-Move-Linux-x64.tar.gz](https://github.com/ttthanh154/stem-move/releases/latest/download/STEM-Move-Linux-x64.tar.gz) | Giải nén rồi chạy `./STEM-Move` trong thư mục trò chơi. |
+| Windows 10/11 x64 | `setup.exe` | Chạy bộ cài cho tài khoản hiện tại rồi mở **STEM Move** trong Start. |
+| Windows x64, bản di động | `STEM-Move-Windows-x64.zip` | Giải nén toàn bộ rồi mở `STEM-Move.exe`. |
+| Linux x86-64 | `STEM-Move-Linux-x64.tar.gz` | Giải nén rồi chạy `./STEM-Move` trong thư mục trò chơi. |
 
 - **Windows** cần [Microsoft Visual C++ Redistributable x64](https://aka.ms/vs/17/release/vc_redist.x64.exe) cho ONNX Runtime. Nếu máy thiếu thư viện này, màn hình cuối của bộ cài có liên kết tải từ Microsoft. Bộ cài chưa ký số. Cài mặc định vào `%LOCALAPPDATA%\Programs\PY Talents\STEM Move`.
 - **Linux** cần môi trường đồ họa, glibc từ 2.34 và `libstdc++.so.6`. Nếu quyền chạy bị mất sau khi giải nén, dùng `chmod +x STEM-Move`.
-- Giữ thư mục `assets`, SDL3 và ONNX Runtime cạnh tệp thực thi. Kiểm tra bộ cài trên PowerShell bằng `Get-FileHash .\setup.exe -Algorithm SHA256` rồi đối chiếu với `SHA256SUMS.txt`.
-
-## Một lượt chơi
-
-![Người chơi đứng trong vùng B để chọn Sao Hỏa](docs/Chon-dap-an.png)
-
-*Ảnh minh họa dùng khung hình thu nhỏ từ [Walking in the sands của sgu18ify](https://commons.wikimedia.org/wiki/File:Walking_in_the_sands.webm) theo [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), có thêm giao diện trò chơi.*
-
-1. Mở **Cài đặt → Camera**, chọn nguồn và bấm **Xem thử**. Đặt camera cố định, đủ sáng, chỉ để một người đứng trọn trong hình. Dọn khoảng trống hai bên. Bật hoặc tắt **Lật gương** để hướng dịch chuyển trên màn hình khớp với người chơi.
-2. Khi được nhận diện, bấm **Chơi ngay** hoặc nhấn **Enter**. Cũng có thể chọn **Chơi ngay** từ menu chính để dùng nguồn camera đang chọn. Đứng ổn định khoảng một giây rồi chờ đếm ngược ba giây.
-3. **Đợi câu hỏi xuất hiện rồi mới bước ngang.** Chọn vùng A bên trái, B ở giữa hoặc C bên phải. Đứng trong vùng cho đến khi lựa chọn được xác nhận, mặc định hai giây. Đổi vùng, đứng trên vạch chia hoặc ra khỏi hình sẽ đặt lại thời gian giữ vị trí.
-4. **Nếu đang đứng sẵn ở vùng muốn chọn**, dịch thân người sang ngang khoảng 6% chiều rộng toàn khung hình và giữ vị trí trong vùng đó. Cách này áp dụng cả khi hai câu liên tiếp có cùng đáp án. Game chờ một chuyển động mới ở mỗi câu để tránh tự chọn theo vị trí cũ.
-
-Mỗi đáp án đúng cộng 100 điểm. Sai hoặc hết giờ được 0 điểm. Game hiện đáp án rồi tự chuyển câu. Nhấn **Esc** hoặc **phím cách** để tạm dừng và tiếp tục. Khi tạm dừng, game ngắt camera. **F11** đổi chế độ toàn màn hình. Ở màn kết quả, **Enter** chơi lại và **Esc** về menu chính.
-
-**Chơi thử bằng phím** dùng **A / ←**, **W / ↑**, **D / →** tương ứng với trái, giữa, phải. Có thể bấm trực tiếp vào phương án. Sau khi câu mới hiện lên, nhấn phím hoặc bấm lại kể cả khi chọn cùng vùng. Chế độ này không cần webcam.
+- Giữ thư mục `assets`, SDL3 và ONNX Runtime cạnh tệp thực thi. Kiểm tra bộ cài trên PowerShell bằng `Get-FileHash .\setup.exe -Algorithm SHA256` rồi đối chiếu với `SHA256SUMS.txt` của cùng phiên bản.
 
 ## Cấu hình trò chơi
 
@@ -120,18 +131,25 @@ bash scripts/installer.sh
 - `make test` chạy `--self-test` với trình điều khiển SDL giả lập và thư mục dữ liệu tạm. Có thể thêm đường dẫn thư mục sau `--self-test` để lưu ảnh kiểm tra.
 - `python3 tests/phone.py` biên dịch bằng g++ và chạy máy chủ MJPEG trên địa chỉ vòng lặp. Bài thử bao gồm luồng thông thường, truyền theo khối, phản hồi lỗi, giới hạn kích thước và dừng kết nối bị treo.
 - `bash tests/webcam.sh` chạy các tình huống với thiết bị giả lập SDL3 trên Linux, gồm quyền truy cập, định dạng khung hình và ngắt kết nối.
-- `python3 tests/stream.py build/linux/STEM-Move /duong/dan/anh-mot-nguoi.jpg` kiểm tra luồng ảnh thật trên máy, đếm ngược, ngắt và mở lại camera. Dùng ảnh chụp rõ một người đứng một mình.
-- Biến môi trường `STEM_POSE_TEST` có thể trỏ tới ảnh một người ở chính giữa. Bài thử di chuyển ảnh vào từng phần ba khung ngang để kiểm tra nhận diện, lật gương và vị trí A/B/C.
-- Video minh họa riêng dùng [Walking in the sands của sgu18ify](https://commons.wikimedia.org/wiki/File:Walking_in_the_sands.webm), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Đoạn trích thu nhỏ còn 960 × 540, thay âm thanh và thêm giao diện game. Video không đi kèm bản cài.
-- Môi trường phát triển không có webcam vật lý. Khi kiểm tra trên thiết bị, mở **Xem thử**, đi qua ba vùng, chọn cùng một vùng trong hai câu liên tiếp, thử tạm dừng rồi tiếp tục và kiểm tra phản hồi khi mất nguồn hình.
+- `python3 tests/stream.py build/linux/STEM-Move /duong/dan/toan-than.jpg` phát lặp ảnh JPEG qua MJPEG trên máy, kiểm tra nhận diện, đếm ngược, bỏ qua phím chọn ô, ngắt và mở lại camera. Dùng ảnh rõ một người đứng thẳng, hai bàn chân cùng ô, với bố cục như hướng dẫn đặt camera.
+- Đặt biến môi trường `STEM_POSE_TEST` thành đường dẫn ảnh toàn thân một người đứng giữa hình khi chạy `make test`. Bài thử đặt ảnh lần lượt vào ba vùng để kiểm tra vị trí bàn chân, lật gương và thời gian giữ.
+- Môi trường phát triển không có webcam vật lý. Trên thiết bị thực, nên thử cả ba ô, hai câu liên tiếp cùng đáp án, đứng vắt qua vạch, che một bàn chân, ra khỏi hình rồi quay lại, tạm dừng và ngắt nguồn hình.
+
+### Nhận diện toàn thân
+
+[Hai mô hình MediaPipe](docs/detector.md) lần lượt tìm người và ước lượng 33 điểm cơ thể. [game.cpp](src/game.cpp) kiểm tra độ tin cậy của các điểm ở mũi, vai, hông, gối, mắt cá và ít nhất một điểm ở gót hoặc mũi mỗi bàn chân. Game ước lượng vị trí từng bàn chân từ mắt cá và các điểm nhìn thấy ở bàn chân đó. Hai dải hẹp tại vạch chia là vùng trung tính.
+
+- Tư thế hợp lệ cần hai chân duỗi xuống, hai bàn chân ở khoảng 84–95,5% chiều cao ảnh tính từ mép trên và khoảng trống trên đầu ít nhất 13% chiều cao ảnh. Các điểm hông, mắt cá và bàn chân phải thuộc cùng một ô.
+- Khi câu hỏi bắt đầu, game ghi nhận tư thế hợp lệ làm mốc. Để kích hoạt lựa chọn, người chơi cần sang ô khác, dịch trung điểm hai chân ít nhất 15% bề rộng ảnh và dịch **mỗi chân** ít nhất 10% theo cùng hướng. Game kiểm tra lại tư thế trong ô mới khoảng 0,1 giây trước khi bắt đầu tính thời gian giữ.
+- Chỉ các kết quả nhận diện mới làm tăng thời gian giữ. Qua vạch sẽ xóa tiến độ của ô cũ nhưng vẫn cho phép quay về ô ban đầu. Mất dấu toàn thân quá 0,17 giây hoặc gián đoạn nhận diện quá 0,42 giây sẽ xóa cả mốc xuất phát và yêu cầu một bước mới.
 
 ### Kiến trúc và tài nguyên
 
-- [game.cpp](src/game.cpp) quản lý vòng chơi. Hai dải hẹp sát vạch chia là vùng trung tính. Để bắt đầu chọn, tâm người phải đổi vùng hoặc dịch ngang ít nhất 5,5% bề rộng khung hình so với khi hiện câu hỏi. Tiến độ giữ vị trí chỉ tăng khi có kết quả nhận diện mới.
+- [glass.cpp](src/glass.cpp) chiếu ba ô kính theo phối cảnh, có bóng độc lập và chuyển động khi chọn. [silhouette.cpp](src/silhouette.cpp) dùng mặt nạ từ chính khung hình camera để vẽ viền và giữ chân người chơi ở phía trước mặt sàn. Đây là lớp đồ họa phủ lên video từ camera thường, không yêu cầu cảm biến chiều sâu.
 - [webcam.cpp](src/webcam.cpp) lấy hình bằng SDL3. [phone.cpp](src/phone.cpp) đọc MJPEG trên luồng riêng. [capture.cpp](src/capture.cpp) và [tracker.cpp](src/tracker.cpp) chuyển khung mới nhất cho bộ nhận diện, hạn chế tích lũy hình cũ. [Chi tiết mô hình và mã kiểm tra SHA-256](docs/detector.md).
 - [editor.cpp](src/editor.cpp), [question_files.cpp](src/question_files.cpp) và [storage.cpp](src/storage.cpp) tách bản nháp, xử lý hộp chọn tệp qua sự kiện SDL và ghi qua tệp tạm cùng thư mục.
 - Đồ họa có sẵn trong `assets/art/`. Để vẽ lại chữ STEM MOVE và đường chạy, cài `@resvg/resvg-js` rồi chạy `node scripts/court.cjs`. Robot ở menu được dựng bằng Blender 4.3.2 với `blender -b -t 3 -P scripts/hero.py`. Lệnh `node scripts/mascot.cjs` tạo lại biểu tượng. Game chạy trực tiếp với các tệp PNG, không yêu cầu Blender hay Node.js.
 
 ### Thành phần và giấy phép
 
-[MediaPipe Person Detector](docs/detector.md) dùng giấy phép Apache 2.0. [ONNX Runtime 1.20.1](assets/licenses/ONNXRuntime.txt) dùng MIT. Các thành phần khác gồm SDL3, Dear ImGui 1.92.5, nlohmann/json 3.12.0, stb_image và phông [Be Vietnam Pro](assets/licenses/BeVietnamPro.txt), Nunito, Exo 2. Xem [giấy phép và thông báo của bên thứ ba](assets/licenses/).
+[MediaPipe Person Detector và Pose Estimation](docs/detector.md) dùng giấy phép Apache 2.0. [ONNX Runtime 1.20.1](assets/licenses/ONNXRuntime.txt) dùng MIT. Các thành phần khác gồm SDL3, Dear ImGui 1.92.5, nlohmann/json 3.12.0, stb_image và phông [Be Vietnam Pro](assets/licenses/BeVietnamPro.txt), Nunito, Exo 2. Xem [giấy phép và thông báo của bên thứ ba](assets/licenses/).

@@ -67,6 +67,7 @@ void App::showFrame(const unsigned char* bytes,int w,int h) {
 void App::observe(const Detection& incoming,bool mirrored) {
     if(incoming.confidence<=0) {person={};return;}
     auto p=incoming;
+    p.mirrored=mirrored;
     if(mirrored)p.x=1-p.x;
     if(person.confidence>0) {
         // Smooth stationary jitter without lagging behind big sideways steps.
@@ -83,6 +84,7 @@ bool App::cameraTick(float dt) {
     if(demo) {
         demoX+=(demoGoal-demoX)*(-std::expm1(-11.f*dt));
         person={demoX,.52f,.25f,.52f,1};
+        person.simulated=true;
         return true;
     }
     int width=0,height=0;
@@ -90,9 +92,15 @@ bool App::cameraTick(float dt) {
     const auto& problem=options.phone?phone.error:webcam.error;
     if(!problem.empty()){failure(problem);return false;}
     if(frame) {
-        showFrame(frameBytes.data(),width,height);
-        if(!online)return false;
-        if(frameStamp-lastRun>=SDL_MS_TO_NS(55)) {
+        frameStamp=SDL_GetTicksNS();
+        // During model startup and on underpowered machines keep showing
+        // the raw feed. Never apply an old contour to these newer pixels.
+        if(!lastFound || frameStamp-lastFound>SDL_MS_TO_NS(370)) {
+            showFrame(frameBytes.data(),width,height);
+            if(!online)return false;
+            person={};
+        }
+        if(frameStamp-lastRun>=SDL_MS_TO_NS(30)) {
             lastRun=frameStamp;
             tracker.push(frameBytes,width,height);
         }
@@ -100,10 +108,15 @@ bool App::cameraTick(float dt) {
     Uint64 stamp=0;
     string error;
     Detection current;
-    bool fresh=tracker.read(current,error,stamp);
+    bool fresh=tracker.read(current,error,stamp,frameBytes,width,height);
     if(!error.empty()) {failure(error);return false;}
     Uint64 now=SDL_GetTicksNS();
-    if(fresh && now-stamp<SDL_MS_TO_NS(450)) {
+    if(fresh && now-stamp<SDL_MS_TO_NS(370)) {
+        // The disconnect watchdog measures capture time, not inference time.
+        auto received=frameStamp;
+        showFrame(frameBytes.data(),width,height);
+        if(!online)return false;
+        frameStamp=received;
         observe(current,options.mirror);
         lastFound=stamp;
     } else fresh=false;
@@ -118,9 +131,9 @@ bool App::cameraTick(float dt) {
 }
 void App::playTick(float dt,bool fresh) {
     if(resuming) {
-        if(!fresh || person.confidence==0)return;
+        if(!fresh || stance(person)!=Stance::Ready)return;
         resuming=false;
-        if(game.phase==Phase::Question){game.anchor=person.x;game.armed=false;game.delay=0;}
+        if(game.phase==Phase::Question)game.rearm(person);
     }
     // Pause the question clock during an actual interruption of the feed.
     if(!demo && frameStamp && SDL_GetTicksNS()-frameStamp>SDL_MS_TO_NS(470)) {

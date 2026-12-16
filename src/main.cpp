@@ -10,7 +10,7 @@ static fs::path utf8path(const char* p){return fs::path(reinterpret_cast<const c
 
 void App::init(bool headless) {
     testing=headless;
-    SDL_SetAppMetadata("STEM Move","1.1.1","vn.pytalents.stemmove");
+    SDL_SetAppMetadata("STEM Move","1.2.0","vn.pytalents.stemmove");
     if(!SDL_Init(SDL_INIT_VIDEO)) throw std::runtime_error(SDL_GetError());
     assets=utf8path(SDL_GetBasePath())/"assets";
     if(!testing) {
@@ -62,6 +62,7 @@ void App::init(bool headless) {
 }
 void App::shutdown() {
     disconnect();
+    if(outline)SDL_DestroyTexture(outline);
     if(retired)SDL_DestroyTexture(retired);
     if(audio) SDL_DestroyAudioStream(audio);
     for(auto& [key,t]:textures) SDL_DestroyTexture(t);
@@ -170,7 +171,7 @@ void App::event(SDL_Event& e) {
         } else if(panel==Panel::Pause && (accept || k==SDLK_SPACE))resume();
         else if(panel==Panel::Result && accept)connect(false,demo);
         else if(panel==Panel::Fault && accept)connect(preview,false,resuming);
-        else if(panel==Panel::Preview && accept && person.confidence>0){
+        else if(panel==Panel::Preview && accept && stance(person)==Stance::Ready){
             panel=Panel::Play;preview=false;game.begin(deck,options);
         }
         break;
@@ -179,6 +180,7 @@ void App::event(SDL_Event& e) {
 }
 void App::update(float dt) {
     clock+=std::min(.1f,dt);
+    sceneAge+=std::min(.1f,dt);
     toast=std::max(0.f,toast-dt);
     if(panel==Panel::Home) {
         for(int i=0;i<4;i++)
@@ -212,6 +214,7 @@ void App::draw() {
         return;
     }
     dl->PushClipRect(pos(0,0),pos(1600,900),true);
+    if(lastScene!=panel){sceneAge=0;lastScene=panel;}
     if(live())playfield();
     else {
         backdrop();

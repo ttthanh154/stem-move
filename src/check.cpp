@@ -27,7 +27,7 @@ int recording(App& a,Detector& detector,const fs::path& path,const char* input){
     std::vector<unsigned char> rgbFrame(960*540*3);
     for(int i=0;video.read(reinterpret_cast<char*>(rgbFrame.data()),rgbFrame.size());++i) {
         auto& g=a.game;
-        a.clock+=1.f/30;
+        a.clock+=1.f/30;a.sceneAge+=1.f/30;
         a.showFrame(rgbFrame.data(),960,540);
         if(i%2==0)a.observe(detector.detect(rgbFrame.data(),960,540),false);
         auto old=g.phase;
@@ -59,6 +59,8 @@ int App::runTests(const fs::path& path) {
         ++checks;
     };
     auto snap=[&](string name) {
+        // Inspect settled controls, not the first frame of a scene fade.
+        lastScene=panel;sceneAge=.7f;
         bool inspect=panel==Panel::Home;
         if(path.empty())frame(nullptr,inspect);
         else frame(storage::utf8(path/(name+".bmp")).c_str(),inspect);
@@ -88,68 +90,166 @@ int App::runTests(const fs::path& path) {
     if(auto pathToPhoto=SDL_getenv("STEM_POSE_TEST")) {
         size_t bytes=0;
         auto file=static_cast<unsigned char*>(SDL_LoadFile(pathToPhoto,&bytes));
-        int w,h;
-        auto data=file?stbi_load_from_memory(file,int(bytes),&w,&h,nullptr,3):nullptr;
+        int w=0,h=0;
+        std::unique_ptr<unsigned char,decltype(&stbi_image_free)> data(
+            file?stbi_load_from_memory(file,int(bytes),&w,&h,nullptr,3):nullptr,stbi_image_free);
         SDL_free(file);
         check(data && h>0 && w>0 && h<=4096 && w<=4096,"Pose fixture");
+        // A single centered standing photo supplies three real model inputs.
+        // Translate horizontally only, leaving head and both feet intact.
         int cols=(h*16+4)/9;
-        for(int lane=0;lane<3;lane++){
+        std::vector<unsigned char> pixels(size_t(cols)*h*3);
+        auto position=[&](int lane){
             int offset=int(cols*(.19f+.31f*lane))-w/2;
-            std::vector<unsigned char> rgbFrame(size_t(cols)*h*3,128);
             int x0=std::max(offset,0),x1=std::min(cols,offset+w);
-            for(int y=0;y<h;++y)
-                std::memcpy(&rgbFrame[(y*cols+x0)*3],data+(y*w+x0-offset)*3,(x1-x0)*3);
-            auto d=detector.detect(rgbFrame.data(),cols,h);
-            std::cout<<"Body "<<lane<<" x="<<d.x<<" confidence="<<d.confidence<<std::endl;
-            check(d.confidence>.6f && Quiz::lane(d.x)==lane,"Photo lane");
-            panel=Panel::Preview;preview=true;showFrame(rgbFrame.data(),cols,h);
-            person={};observe(d,true);
-            check(Quiz::lane(person.x)==2-lane,"Mirrored lane");
-            snap("mirror"+std::to_string(lane));
-            if(lane==1){
-                preview=false;panel=Panel::Play;game.begin(deck,options);game.next({});
-                for(int j=0;j<20;j++)game.update(.04f,person,true);
-                snap("live");
-                click(1540,42);check(panel==Panel::Pause && !cameraTexture,"Release during paint");
+            for(int y=0;y<h;++y) {
+                auto row=&pixels[y*cols*3];
+                auto source=data.get()+y*w*3;
+                std::memcpy(row+x0*3,source+(x0-offset)*3,(x1-x0)*3);
+                for(int x=0;x<x0;x++)std::memcpy(row+x*3,source,3);
+                for(int x=x1;x<cols;x++)std::memcpy(row+x*3,source+(w-1)*3,3);
             }
-            disconnect();
+            showFrame(pixels.data(),cols,h);
+        };
+        std::array<Detection,3> poses;
+        for(int lane=0;lane<3;lane++){
+            panel=Panel::Preview;preview=online=true;demo=false;
+            position(lane);
+            auto& d=poses[lane];
+            d=detector.detect(pixels.data(),cols,h);
+            std::cout<<"Pose "<<letters[lane]<<" confidence="<<d.confidence
+                     <<" feet=("<<footX(d)<<","<<footY(d)<<") stance="<<int(stance(d))<<std::endl;
+            check(d.pose && stance(d)==Stance::Ready && footLane(d)==lane,"Full standing photo lane");
+            person={};observe(d,true);
+            check(person.mirrored && footLane(person)==2-lane,"Mirrored foot lane");
+            snap("mirror"+std::to_string(lane));
         }
-        stbi_image_free(data);showMenu();
+        // The first question starts from the neighbouring lane. Only camera
+        // detections feed the hold timer; no manual override of game.armed.
+        panel=Panel::Play;preview=false;options.mirror=false;
+        for(int lane=0;lane<3;lane++) {
+            position(lane);
+            person={};observe(poses[lane],false);
+            game.begin(deck,options);
+            game.order.front()={"Thủ đô của Việt Nam là?",{"Hà Nội","Đà Nẵng","TP. Hồ Chí Minh"},0};
+            game.next(poses[lane==1?0:1]);
+            for(int i=0;i<19;i++)game.update(1.f/30,person,true);
+            check(game.zone==lane && game.hold==2 && game.progress>0 && game.progress<.5f
+                  && std::ceil(game.remaining)==15,"Live HUD early hold");
+            snap(string("standing")+letters[lane]);
+            if(lane==1) {
+                snap("live");
+                for(int i=0;i<35;i++)game.update(1.f/30,person,true);
+                check(game.phase==Phase::Question && game.zone==1 && game.progress>.65f,"Live B late hold");
+                showFrame(pixels.data(),cols,h);
+                snap("standingB-late");
+            }
+        }
+        click(1540,42);check(panel==Panel::Pause && !cameraTexture,"Release during paint");
+        options.mirror=true;showMenu();
     }
-    auto pose=[](float x){return Detection{x,.5f,.25f,.7f,.95f};};
+
+    // Synthetic landmark observations exercise exactly the same rules as the
+    // real camera, including the head-to-foot and two-foot motion checks.
+    auto pose=[](float x,float spread=.035f) {
+        auto p=std::make_shared<Pose>();
+        p->joints[0]={x,.22f,.95f};
+        for(int side=0;side<2;side++) {
+            float foot=x+(side?-spread:spread);
+            p->joints[11+side]={foot,.32f,.95f};
+            p->joints[23+side]={foot,.55f,.95f};
+            p->joints[25+side]={foot,.70f,.95f};
+            p->joints[27+side]={foot,.85f,.95f};
+            p->joints[29+side]={foot,.88f,.95f};
+            p->joints[31+side]={foot,.89f,.95f};
+        }
+        return Detection{x,.54f,.22f,.76f,.95f,p};
+    };
+    auto change=[](Detection d,auto edit){
+        auto p=std::make_shared<Pose>(*d.pose);
+        edit(p->joints);
+        d.pose=p;
+        return d;
+    };
+    auto a=pose(.19f),b=pose(.5f),c=pose(.81f),split=pose(1.f/3);
     check(Quiz::lane(1.f/3)==-1 && Quiz::lane(.67f)==-1 && Quiz::lane(-.1f)==-1,"Neutral strip");
+    check(stance(b)==Stance::Ready && footLane(b)==1,"Upright stance");
+    auto headless=change(b,[](auto& j){j[0].confidence=0;});
+    auto partial=change(b,[](auto& j){j[28].confidence=0;});
+    auto oneFoot=change(b,[](auto& j){j[29].confidence=j[31].confidence=0;});
+    auto seated=change(b,[](auto& j){j[25].y=j[26].y=.56f;});
+    auto high=change(b,[](auto& j){for(int i=27;i<=32;i++)j[i].y-=.12f;});
+    auto abovePads=change(b,[](auto& j){for(auto& point:j)point.y=.81f+.91f*(point.y-.89f);});
+    check(stance(abovePads)==Stance::Feet,"Shoes must touch the projected floor");
+    auto far=change(b,[](auto& j){for(auto& point:j)point.y=.89f+.53f*(point.y-.89f);});
+    auto lean=change(b,[](auto& j){for(int i:{0,11,12})j[i].x+=.23f;});
+    lean.x=.74f;
+    check(stance(headless)!=Stance::Ready && stance(partial)!=Stance::Ready
+          && stance(oneFoot)!=Stance::Ready,"Require head, ankles and both feet");
+    check(stance(seated)!=Stance::Ready && stance(high)!=Stance::Ready
+          && stance(split)!=Stance::Ready,"Reject sitting, raised feet or split lanes");
+    check(stance(far)==Stance::Far,"Too far to track feet reliably");
+    auto mirrored=a;mirrored.mirrored=true;mirrored.x=1-a.x;
+    check(footLane(mirrored)==2 && std::abs(footX(a)+footX(mirrored)-1)<.001f,"Mirror landmarks once");
     for(int fps:{20,30,60})for(int hold:{1,2,3}){
         Quiz q;
         Options o;o.seconds=25;o.count=3;o.hold=hold;
-        q.begin({sample[1],sample[0],sample[2],sample[3]},o);
-        auto advance=[&](float seconds,Detection d,bool live=true){
+        auto advance=[&](float seconds,const Detection& d,bool live=true){
             for(int i=0;i<int(seconds*fps);i++)q.update(1.f/fps,d,live && !(i%(fps/10)));
         };
-        advance(1.2f,{});check(q.phase==Phase::Align,"Empty align");
-        advance(1.2f,pose(.5f));check(q.phase==Phase::Countdown,"Start countdown");
-        advance(.6f,{});check(q.phase==Phase::Align,"Lost in countdown");
-        advance(4.3f,pose(.5f));check(q.phase==Phase::Question,"Start turn");
-        advance(3.1f,pose(.5f));check(!q.armed && q.zone==-1,"Stationary at start");
-        advance(.55f,pose(.8f));advance(.5f,pose(.66f));
-        check(q.zone==-1 && q.phase==Phase::Question,"Passing through");
-        advance(.6f,pose(.19f));advance(3.3f,pose(.19f),false);
-        check(q.zone==-1 && q.phase==Phase::Question,"Frozen capture");
-        advance(.5f,pose(.2f));advance(.2f,{});
-        check(q.zone==-1 && !q.progress,"Lost during dwell");
+        auto blocked=[&](){return q.phase==Phase::Question && !q.armed && q.zone<0 && !q.progress && q.choice==-1;};
+        q.begin({sample[1],sample[0],sample[2],sample[3]},o);
+        for(auto invalid:{Detection{},Detection{.5f,.5f,.25f,.7f,.95f},headless,partial,oneFoot,seated,high,split,far,abovePads}) {
+            advance(1.2f,invalid);
+            check(q.phase==Phase::Align,"Partial or invalid stance cannot start");
+        }
+        advance(1.2f,b);check(q.phase==Phase::Countdown,"Start countdown");
+        advance(.6f,partial);check(q.phase==Phase::Align,"Lost in countdown");
+        advance(4.3f,b);check(blocked(),"Start turn unarmed");
+        advance(3.1f,b);check(blocked(),"Stationary at start");
+        advance(.55f,c);advance(.5f,split);
+        check(q.zone==-1 && !q.progress && q.phase==Phase::Question,"Crossing a divider resets hold");
+        advance(.6f,a);advance(3.3f,a,false);
+        check(blocked(),"Frozen capture");
+        advance(hold+.5f,a);check(blocked(),"Reacquisition cannot finish stale hold");
+        advance(.6f,b);advance(.7f,{});
+        check(blocked(),"Lost during dwell");
+        advance(hold+.5f,b);check(blocked(),"Returning after loss requires a new step");
+
+        std::array<Detection,3> lanes={a,b,c};
         for(int lane=0;lane<3;lane++){
-            auto p=pose(.19f+lane*.31f);
+            const auto& p=lanes[lane];
             advance(hold-.1f,p);
-            check(q.phase==Phase::Question,"No early answer");
+            check(q.phase==Phase::Question && q.zone==lane && q.progress>0,"No early answer");
             advance(.6f,p);
             check(q.phase==Phase::Reveal && q.choice==lane && q.points==(lane+1)*100,"Score once");
             advance(5.6f,p);
-            if(lane<2)check(!q.armed && q.index==lane+1 && q.zone<0,"Do not repeat pose");
+            if(lane<2)check(blocked() && q.index==lane+1,"Do not repeat pose");
         }
         check(q.phase==Phase::End && q.order.size()==3 && q.points==300,"Count and final score");
-        q.begin(sample,o);q.next(pose(.5f));advance(hold+1,pose(.59f));
-        check(q.choice==1 && q.correct(),"Same zone sidestep");
-        q.begin(sample,o);q.next({});advance(25.3f,{});
-        check(q.phase==Phase::Reveal && q.choice<0 && !q.points,"Timeout");
+        q.begin(sample,o);q.next(b);
+        advance(hold+1,lean);check(blocked(),"Leaning across a divider is not a step");
+        q.next(b);advance(.06f,c);advance(hold+.5f,b);
+        check(blocked(),"A single stray reading cannot arm the original lane");
+        q.next(b);advance(.65f,{});advance(hold+.5f,a);
+        check(blocked(),"Disappearing and reappearing in another lane is not a step");
+        q.next(b);advance(.6f,c);advance(.1f,partial);
+        check(q.armed && q.zone<0 && !q.progress,"Brief dropout keeps the step but restarts the hold");
+        advance(hold-.1f,c);
+        check(q.zone==2 && q.phase==Phase::Question,"No credit for time before a dropout");
+        q.next(b);advance(.6f,c);advance(.3f,oneFoot);advance(hold+.5f,c);
+        check(blocked(),"Partial posture resets an active hold");
+        q.next(b);advance(hold+1,pose(.59f));check(blocked(),"Small sidestep in B");
+        q.next(pose(.27f));advance(hold+1,pose(.39f));check(blocked(),"Small boundary crossing");
+        q.next(pose(.291f,.022f));advance(hold+1,pose(.45f,.084f));
+        check(blocked(),"Both feet must move");
+        q.next(b);advance(.48f,a);advance(.22f,split);advance(hold+.55f,b);
+        check(q.phase==Phase::Reveal && q.choice==1 && q.correct(),"Leave and return for same lane");
+        q.begin(sample,o);q.next(b);advance(hold+.55f,mirrored);
+        check(q.phase==Phase::Reveal && q.choice==2 && !q.correct() && !q.points,"Mirrored wrong answer");
+        q.begin(sample,o);q.next(b);advance(24.8f,b);
+        check(q.phase==Phase::Question && q.remaining>0,"Clock before deadline");
+        advance(.5f,{});check(q.phase==Phase::Reveal && q.choice<0 && !q.points,"Timeout");
     }
     showMenu();key(SDLK_DOWN);key(SDLK_RETURN);snap("settings");
     check(panel==Panel::Settings && tab==0,"Open settings");
@@ -198,6 +298,12 @@ int App::runTests(const fs::path& path) {
     check(game.choice==2 && !game.correct() && game.points==100,"Mouse C");
     steps(118);snap("result");check(panel==Panel::Result && !online,"Result releases camera");
     key(SDLK_RETURN);check(panel==Panel::Play && game.points==0,"Replay");
+    for(auto [code,lane]:std::array<std::pair<SDL_Keycode,int>,3>{{{SDLK_A,0},{SDLK_W,1},{SDLK_D,2}}}){
+        connect(false,true);game.next({});steps(12);
+        check(person.simulated && game.zone==-1 && !game.armed,"Trial waits for explicit input");
+        key(code);steps(44);
+        check(game.phase==Phase::Reveal && game.choice==lane,"Trial A/W/D direct selection");
+    }
     showMenu();connect(false,true);game.next({});
     game.order[0]={string(120,'M'),{string(40,'W'),string(40,'M'),string(40,'O')},0};
     steps(1);snap("long");
@@ -228,14 +334,14 @@ int App::runTests(const fs::path& path) {
             if(panel==Panel::Fault)throw std::runtime_error(fault);
             return ready();
         };
-        check(wait([&]{return frameStamp && person.confidence>0;},5500),"MJPEG inference");
+        check(wait([&]{return frameStamp && stance(person)==Stance::Ready;},5500),"MJPEG standing inference");
         snap("stream");key(SDLK_RETURN);
         check(wait([&]{return game.phase==Phase::Question;},6000),"Camera countdown");
         float anchor=game.anchor;
         key(SDLK_A);key(SDLK_D);
         check(wait([&]{return game.time>1.6f;},3000) && !game.armed && anchor==game.anchor,"Real camera ignores keys");
         pause();check(!cameraTexture && !online,"Stop camera");
-        resume();check(wait([&]{return !resuming && person.confidence>0;},4500),"Reconnect");
+        resume();check(wait([&]{return !resuming && stance(person)==Stance::Ready;},4500) && !game.armed,"Reconnect");
         showMenu();std::cout<<"MJPEG real-time camera pipeline passed"<<std::endl;
     }
     for(auto name:{out,home/"bad.json",home/"options.json",home/"questions.json"})fs::remove(name);

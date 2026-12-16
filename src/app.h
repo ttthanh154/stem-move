@@ -92,6 +92,11 @@ struct App {
     void showMenu();
     void playfield();
     void hud(float left,float width);
+    std::weak_ptr<const Pose> outlinePose;
+    SDL_Texture* outline=nullptr;
+    void silhouette(float left,float top,float width,float height,ImU32 glow);
+    float sceneAge=0;
+    Panel lastScene=Panel::Home;
     void results();
     void overlay();
     void fullscreen();

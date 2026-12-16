@@ -8,7 +8,10 @@
 
 // One in-flight inference and one pending frame. The newest frame wins.
 class Tracker {
-    std::vector<unsigned char> pending;
+    // Keep the segmentation mask paired with its source pixels so the
+    // glowing contour cannot trail a player taking a quick sideways step.
+    std::vector<unsigned char> pending,processed;
+    int readyWidth=0,readyHeight=0;
     int w=0,h=0;
     Uint64 submitted=0,completed=0;
     std::thread worker;
@@ -22,5 +25,5 @@ public:
     void start(const std::filesystem::path&);
     void stop();
     void push(std::vector<unsigned char>& rgb,int width,int height);
-    bool read(Detection&,std::string&,Uint64&);
+    bool read(Detection&,std::string&,Uint64&,std::vector<unsigned char>&,int&,int&);
 };

@@ -1,4 +1,4 @@
-STEM MOVE 1.1.1  •  PY TALENTS
+STEM MOVE 1.2.0  •  PY TALENTS
 Đố vui vận động cho một người chơi
 
 CÀI ĐẶT
@@ -15,44 +15,57 @@ CÀI ĐẶT
 
 Giữ nguyên thư mục assets và các thư viện bên cạnh tệp chạy.
 
-GIAO DIỆN 1.1
+ĐẶT CAMERA
 
-Góc trên bên phải menu có nút âm thanh và toàn màn hình. Khi chơi, theo
-dõi điểm ở bên trái, câu hỏi ở giữa và thời gian còn lại ở bên phải.
-Khung góc xanh đánh dấu người đang được nhận diện. Ô bạn chọn sẽ nâng
-lên, hiện đồng hồ giữ vị trí và thanh tiến độ. Khi máy chốt kết quả,
-ô xanh chanh là đáp án đúng. Màu đỏ đánh dấu đáp án bạn chọn sai.
+1. Dọn ghế và dây điện khỏi lối đi. Chọn chỗ có sàn phẳng, khô và đủ
+   khoảng trống hai bên. Mỗi lượt chỉ có một người trong khung hình.
+   Bước ngang vừa sức, không cần nhảy.
+2. Cố định camera theo chiều ngang. Đứng đối diện camera, ánh sáng chiếu
+   từ phía trước. Mở Cài đặt > Camera, chọn thiết bị rồi nhấn Xem thử.
+   Đổi Lật gương nếu hình di chuyển ngược hướng mong muốn.
+3. Căn để cơ thể chiếm khoảng hai phần ba chiều cao khung hình. Chừa
+   chỗ trên đầu và một dải sàn dưới hai bàn chân. Bước thử qua cả ba ô.
+   Ở mỗi ô, kiểm tra xem hình có thấy rõ từ đầu đến hai bàn chân không.
+4. Đứng thẳng, đặt cả hai chân trong một ô. Khi game nhận diện được tư
+   thế, chọn Chơi ngay hoặc nhấn Enter. Bạn cũng có thể chọn Chơi ngay
+   từ menu chính để dùng camera đã chọn. Đứng yên khoảng một giây rồi
+   giữ tư thế suốt ba giây đếm ngược.
 
-CHƠI LẦN ĐẦU
-
-1. Đặt camera cố định, chiếu sáng từ phía trước. Dọn khoảng trống hai bên
-   để có thể bước ngang. Chỉ một người đứng trọn trong khung hình.
-2. Mở Cài đặt > Camera, chọn thiết bị rồi nhấn Xem thử. Nếu bạn bước sang
-   trái mà hình di chuyển sang phải, quay lại và đổi Lật gương.
-3. Khi game nhận ra bạn, chọn Chơi ngay. Từ menu chính, Chơi ngay cũng mở
-   camera. Đứng yên một chút và chờ đếm ngược 3 giây.
-4. Đợi câu hỏi xuất hiện rồi bước sang vùng đáp án trên màn hình.
+CHỌN ĐÁP ÁN BẰNG HAI CHÂN
 
         A  •  Bên trái       B  •  Ở giữa       C  •  Bên phải
 
-   Giữ vị trí đến khi game chốt đáp án, mặc định 2 giây. Chỉ cần bước
-   ngang. Game theo dõi thân người nên vẫy tay tại chỗ thường không đủ.
-5. Nếu đã đứng ở vùng muốn chọn, chẳng hạn vùng B khi bắt đầu, hãy dịch
-   người sang ngang khoảng 6% chiều rộng toàn khung hình, vẫn trong vùng B.
-   Làm tương tự nếu hai câu liên tiếp có cùng đáp án. Chuyển động phải
-   diễn ra sau khi câu mới hiện lên để tránh tự chọn lại câu trước.
+Đợi câu hỏi xuất hiện rồi mới bước. Bước ngang sang ô muốn chọn, đưa
+chân còn lại theo. Đứng thẳng, giữ cả hai bàn chân và hông gọn trong ô,
+cách xa vạch chia. Khi ô bắt đầu đếm thời gian giữ vị trí, đứng yên
+đến khi game chốt đáp án. Mặc định mỗi lần giữ mất 2 giây.
 
-Đứng sát vạch chia, ra khỏi hình hoặc đổi vùng sẽ làm quá trình giữ vị trí
-bắt đầu lại. Đồng hồ câu hỏi vẫn chạy nếu camera có hình nhưng không thấy
-người. Mỗi câu đúng cộng 100 điểm. Sai hoặc hết giờ không được điểm.
+NẾU BẠN ĐÃ ĐỨNG TRONG Ô MUỐN CHỌN
 
-PHÍM TẮT VÀ CHƠI THỬ
+Ví dụ, bạn đang ở B và muốn chọn B, kể cả hai câu liên tiếp.
 
-• Chơi thử bằng phím dùng được khi chưa có camera. Chọn A bằng A hoặc ←,
-  B bằng W hoặc ↑, C bằng D hoặc →. Cũng có thể bấm vào đáp án.
-  Nếu chọn cùng vùng, hãy nhấn phím hoặc bấm lại khi câu mới xuất hiện.
-• Nhấn Esc hoặc phím cách khi đang chơi để tạm dừng hay tiếp tục.
-  Khi tạm dừng, game ngắt camera. Lúc tiếp tục, chờ được nhận diện lại.
+1. Chờ câu hỏi mới hiện ra. Bước cả hai chân sang ô A hoặc C.
+2. Khi ô bên cạnh vừa bắt đầu đếm thời gian giữ, bước ngay về B
+   để game chưa kịp chốt ô đó. Giữ toàn thân trong hình khi di chuyển.
+3. Đứng yên trong B đến khi game chốt đáp án.
+
+Khi mới tập, vào Cài đặt > Trò chơi, đặt Giữ vị trí để chọn thành 3 giây
+để có thêm thời gian quay lại. Có thể tăng Thời gian mỗi câu lên 30 giây.
+
+Mỗi câu đúng cộng 100 điểm. Sai hoặc hết giờ được 0 điểm. Game hiện
+đáp án rồi tự chuyển câu. Mỗi câu mới cần một bước chuyển ô mới.
+
+CHƠI THỬ KHÔNG CẦN CAMERA
+
+Chọn Chơi thử bằng phím ở menu chính. Khi câu hỏi xuất hiện, nhấn
+A hoặc ← để chọn A, W hoặc ↑ để chọn B, D hoặc → để chọn C. Bạn cũng
+có thể bấm vào đáp án. Robot tự giữ vị trí. Chọn lại ở mỗi câu.
+Phím chọn ô và thao tác bấm đáp án chỉ dùng trong chế độ chơi thử.
+
+TẠM DỪNG VÀ CHƠI LẠI
+
+• Nhấn Esc hoặc phím cách để tạm dừng và tiếp tục. Khi tạm dừng, game
+  ngắt camera. Lúc tiếp tục, chờ nhận diện lại rồi bước sang ô khác.
 • F11 bật hoặc tắt toàn màn hình. Ở bảng kết quả, nhấn Enter để chơi lại
   hoặc Esc để về menu chính. Chọn Thoát để đóng ứng dụng.
 
@@ -95,8 +108,15 @@ KHI GẶP SỰ CỐ
   đang dùng camera. Vào Cài đặt > Camera > Webcam / USB, nhấn Tìm lại.
 • Hình chậm hoặc ngắt quãng — Thử nguồn 720p, giữ điện thoại thức và
   kiểm tra Wi-Fi. Dùng webcam USB nếu mạng không ổn định.
-• Có hình nhưng chưa chốt được đáp án — Đứng xa vạch chia, để cả người
-  trong khung và thực hiện một bước ngang sau khi câu hỏi xuất hiện.
+• Chưa đếm ngược — Lùi lại nếu hình cắt đầu hoặc chân. Tiến lại gần
+  nếu người quá nhỏ. Đứng thẳng, hai chân chạm sàn trong cùng một ô.
+• Ô chưa bắt đầu đếm — Chuyển hẳn cả hai chân sang một ô khác sau khi
+  câu hỏi xuất hiện. Chỉ nghiêng người, vẫy tay, nhấc một chân hoặc
+  dịch nhẹ trong ô cũ sẽ không kích hoạt lựa chọn.
+• Mất tiến độ — Đổi ô, đứng vắt qua vạch hoặc khuỵu gối sâu làm thời
+  gian giữ bắt đầu lại. Nếu mất dấu toàn thân, ra khỏi hình hoặc hình
+  bị đứng, chờ nhận diện lại rồi thực hiện một bước chuyển ô mới.
+  Khi camera vẫn có hình nhưng mất dấu người, đồng hồ câu hỏi vẫn chạy.
 
 DỮ LIỆU TRÊN MÁY
 

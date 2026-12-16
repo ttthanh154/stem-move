@@ -7,7 +7,9 @@ void Tracker::stop() {
     }
     cv.notify_one();
     worker.join();
+    result={};
     std::vector<unsigned char>().swap(pending);
+    std::vector<unsigned char>().swap(processed);
 }
 void Tracker::start(const std::filesystem::path& assets) {
     stop();
@@ -35,6 +37,9 @@ void Tracker::start(const std::filesystem::path& assets) {
                 lock.unlock();
                 auto person=detector.detect(input.data(),width,height);
                 lock.lock();
+                input.swap(processed);
+                readyWidth=width;
+                readyHeight=height;
                 completed=stamp;
                 result=person;
             }
@@ -53,11 +58,15 @@ void Tracker::push(std::vector<unsigned char>& rgb,int width,int height) {
     }
     cv.notify_one();
 }
-bool Tracker::read(Detection& person,std::string& problem,Uint64& stamp) {
+bool Tracker::read(Detection& person,std::string& problem,Uint64& stamp,
+                   std::vector<unsigned char>& frame,int& width,int& height) {
     std::lock_guard lock(mutex);
     problem=error;
     if(!completed)return false;
-    person=result;stamp=completed;
+    width=readyWidth;
+    height=readyHeight;
+    processed.swap(frame);
+    person=std::move(result);stamp=completed;
     completed=0;
     return true;
 }

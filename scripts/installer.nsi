@@ -16,7 +16,7 @@ OutFile "release/setup.exe"
 !include "FileFunc.nsh"
 !define DIR "$LOCALAPPDATA\Programs\PY Talents\STEM Move"
 !define ARP "Software\Microsoft\Windows\CurrentVersion\Uninstall\PYTalents.STEMMove"
-!define VERSION "1.1.1"
+!define VERSION "1.2.0"
 !define VC_URL "https://aka.ms/vs/17/release/vc_redist.x64.exe"
 Var missingCRT
 InstallDir "${DIR}"
