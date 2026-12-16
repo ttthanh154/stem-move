@@ -1,0 +1,107 @@
+STEM MOVE 1.1.1  •  PY TALENTS
+Đố vui vận động cho một người chơi
+
+CÀI ĐẶT
+
+• Windows 10/11 x64 — Chạy setup.exe rồi mở STEM Move từ menu Start.
+  Bộ cài dành cho tài khoản hiện tại, chưa có chữ ký số. Nếu máy thiếu
+  Microsoft Visual C++ x64, dùng liên kết trên màn hình cuối của bộ cài
+  để tải và cài vc_redist.x64.exe, sau đó mở lại trò chơi.
+  Tải từ Microsoft tại https://aka.ms/vs/17/release/vc_redist.x64.exe
+• Windows bản ZIP — Giải nén toàn bộ rồi mở STEM-Move.exe.
+• Linux x86-64 — Giải nén gói .tar.gz. Trong thư mục vừa giải nén,
+  chạy ./STEM-Move. Cần glibc 2.34 trở lên và libstdc++.so.6.
+  Nếu thiếu quyền chạy, dùng chmod +x STEM-Move.
+
+Giữ nguyên thư mục assets và các thư viện bên cạnh tệp chạy.
+
+GIAO DIỆN 1.1
+
+Góc trên bên phải menu có nút âm thanh và toàn màn hình. Khi chơi, theo
+dõi điểm ở bên trái, câu hỏi ở giữa và thời gian còn lại ở bên phải.
+Khung góc xanh đánh dấu người đang được nhận diện. Ô bạn chọn sẽ nâng
+lên, hiện đồng hồ giữ vị trí và thanh tiến độ. Khi máy chốt kết quả,
+ô xanh chanh là đáp án đúng. Màu đỏ đánh dấu đáp án bạn chọn sai.
+
+CHƠI LẦN ĐẦU
+
+1. Đặt camera cố định, chiếu sáng từ phía trước. Dọn khoảng trống hai bên
+   để có thể bước ngang. Chỉ một người đứng trọn trong khung hình.
+2. Mở Cài đặt > Camera, chọn thiết bị rồi nhấn Xem thử. Nếu bạn bước sang
+   trái mà hình di chuyển sang phải, quay lại và đổi Lật gương.
+3. Khi game nhận ra bạn, chọn Chơi ngay. Từ menu chính, Chơi ngay cũng mở
+   camera. Đứng yên một chút và chờ đếm ngược 3 giây.
+4. Đợi câu hỏi xuất hiện rồi bước sang vùng đáp án trên màn hình.
+
+        A  •  Bên trái       B  •  Ở giữa       C  •  Bên phải
+
+   Giữ vị trí đến khi game chốt đáp án, mặc định 2 giây. Chỉ cần bước
+   ngang. Game theo dõi thân người nên vẫy tay tại chỗ thường không đủ.
+5. Nếu đã đứng ở vùng muốn chọn, chẳng hạn vùng B khi bắt đầu, hãy dịch
+   người sang ngang khoảng 6% chiều rộng toàn khung hình, vẫn trong vùng B.
+   Làm tương tự nếu hai câu liên tiếp có cùng đáp án. Chuyển động phải
+   diễn ra sau khi câu mới hiện lên để tránh tự chọn lại câu trước.
+
+Đứng sát vạch chia, ra khỏi hình hoặc đổi vùng sẽ làm quá trình giữ vị trí
+bắt đầu lại. Đồng hồ câu hỏi vẫn chạy nếu camera có hình nhưng không thấy
+người. Mỗi câu đúng cộng 100 điểm. Sai hoặc hết giờ không được điểm.
+
+PHÍM TẮT VÀ CHƠI THỬ
+
+• Chơi thử bằng phím dùng được khi chưa có camera. Chọn A bằng A hoặc ←,
+  B bằng W hoặc ↑, C bằng D hoặc →. Cũng có thể bấm vào đáp án.
+  Nếu chọn cùng vùng, hãy nhấn phím hoặc bấm lại khi câu mới xuất hiện.
+• Nhấn Esc hoặc phím cách khi đang chơi để tạm dừng hay tiếp tục.
+  Khi tạm dừng, game ngắt camera. Lúc tiếp tục, chờ được nhận diện lại.
+• F11 bật hoặc tắt toàn màn hình. Ở bảng kết quả, nhấn Enter để chơi lại
+  hoặc Esc để về menu chính. Chọn Thoát để đóng ứng dụng.
+
+CHUẨN BỊ BỘ ĐỀ
+
+Trong Cài đặt > Trò chơi, chọn STEM mẫu để chơi 10 câu có sẵn hoặc chọn
+Đề của tôi để dùng bộ đã lưu. Có thể đổi thời gian mỗi câu từ 5 đến 120
+giây, chọn số câu từ 1 đến toàn bộ đề, đặt thời gian giữ vị trí 1, 2 hoặc
+3 giây, bật Trộn câu hỏi và Âm thanh. Chọn Xong để về menu chính.
+
+1. Chọn Soạn / nhập đề. Sửa bộ đang chọn hoặc nhấn Tạo bộ mới.
+2. Gõ câu hỏi và ba phương án khác nhau. Bấm chữ A, B, C hoặc vòng tròn
+   bên phải để đánh dấu câu trả lời đúng. Dấu tích xanh xác nhận lựa chọn.
+3. Nhấn Thêm câu để soạn tiếp. Dùng hai mũi tên để chuyển câu hoặc bấm
+   vào số câu ở giữa để chọn nhanh. Mỗi bộ có 1–200 câu. Một câu hỏi
+   dài tối đa 120 ký tự, mỗi phương án tối đa 40 ký tự.
+4. Nhấn Lưu bộ đề để thay Đề của tôi và quay lại Cài đặt. Nếu muốn chơi
+   ít câu hơn, chỉnh lại số câu sau khi lưu. Bộ STEM mẫu luôn có sẵn.
+
+Game giữ một bộ đề cá nhân. Trước khi thay bộ cũ, bạn có thể mở bộ đó
+và nhấn Xuất đề để sao lưu thành tệp .json. Chọn Nhập đề để mở một tệp
+đã lưu, kiểm tra nội dung rồi nhấn Lưu bộ đề. Nếu hộp chọn tệp không mở
+được, hãy nhập hoặc dán đường dẫn đầy đủ đến tệp .json.
+
+DÙNG ĐIỆN THOẠI LÀM CAMERA
+
+• Nếu Windows hoặc Linux đã nhận điện thoại là webcam, mở Cài đặt >
+  Camera > Webcam / USB rồi dùng mũi tên để chọn tên thiết bị.
+• Nếu điện thoại có ứng dụng phát MJPEG qua HTTP, kết nối hai máy vào
+  cùng mạng riêng. Mở luồng trên điện thoại. Vào Cài đặt > Camera >
+  Điện thoại qua Wi-Fi và nhập địa chỉ luồng hình do ứng dụng cung cấp,
+  ví dụ http://192.168.1.15:8080/video. Nhấn Xem thử. Dùng địa chỉ IP
+  dạng số và đúng đường dẫn luồng, tránh dùng trang điều khiển camera.
+• HTTP không mã hóa hình ảnh. Chỉ dùng mạng tin cậy và tắt luồng trên
+  điện thoại sau khi chơi. Mở lại game cần nhập lại địa chỉ MJPEG.
+
+KHI GẶP SỰ CỐ
+
+• Không thấy webcam — Kiểm tra cáp, quyền camera và đóng ứng dụng khác
+  đang dùng camera. Vào Cài đặt > Camera > Webcam / USB, nhấn Tìm lại.
+• Hình chậm hoặc ngắt quãng — Thử nguồn 720p, giữ điện thoại thức và
+  kiểm tra Wi-Fi. Dùng webcam USB nếu mạng không ổn định.
+• Có hình nhưng chưa chốt được đáp án — Đứng xa vạch chia, để cả người
+  trong khung và thực hiện một bước ngang sau khi câu hỏi xuất hiện.
+
+DỮ LIỆU TRÊN MÁY
+
+Game xử lý hình ảnh trên máy, không ghi video và không gửi hình lên
+dịch vụ đám mây. Câu hỏi và thiết lập nằm trong thư mục người dùng.
+Windows thường dùng %APPDATA%\PY Talents\STEM Move.
+Linux thường dùng ~/.local/share/PY Talents/STEM Move.
+Gỡ STEM Move trong Cài đặt > Ứng dụng của Windows vẫn giữ dữ liệu này.
