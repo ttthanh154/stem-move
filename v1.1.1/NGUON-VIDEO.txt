@@ -1,0 +1,10 @@
+STEM Move 1.1.1 – video minh họa và ảnh chụp giao diện trong game
+Nguồn hình “Walking in the sands” của sgu18ify, Wikimedia Commons
+https://commons.wikimedia.org/wiki/File:Walking_in_the_sands.webm
+Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+
+Trích một đoạn, thu nhỏ toàn bộ khung hình 1280 × 720 còn 960 × 540,
+bỏ âm thanh gốc, giữ tốc độ gốc 30 khung hình/giây. Game xử lý vị trí
+người chơi bằng bộ nhận diện, thêm giao diện và hiệu ứng âm thanh.
+Video được xuất ra ở 1280 × 720. Ảnh minh họa HUD trích từ video này.
