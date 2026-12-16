@@ -4,6 +4,10 @@ Trò chơi đố vui vận động bằng tiếng Việt cho một người trê
 
 STEM Move là ứng dụng C++20 độc lập, có bộ cài và thư mục dữ liệu riêng. Xem [hướng dẫn cho người chơi và giáo viên](HUONG-DAN.txt) và [10 câu STEM mẫu](assets/stem.json).
 
+[**Tải game**](https://github.com/ttthanh154/stem-move/releases/latest) · [Video chơi thử](https://github.com/ttthanh154/stem-move/releases/latest/download/STEM-Move.mp4) · [Mã kiểm tra SHA-256](https://github.com/ttthanh154/stem-move/releases/latest/download/SHA256SUMS.txt)
+
+![Menu chính STEM Move với robot PY Talents](docs/Menu.png)
+
 ## Nhận diện PY Talents 1.1.1
 
 Logo ngang giữ nguyên chữ và hai mảng đỏ, vàng trên menu, bảng điểm, cài đặt, trình soạn đề và màn kết quả. Bản hai dòng trên ngực robot dùng cùng các đường nét từ [brand.svg](scripts/brand.svg). Chạy `node scripts/mascot.cjs` để kết xuất các phiên bản ngang và `blender -b -t 3 -P scripts/hero.py` để dựng robot với huy hiệu hai dòng.
@@ -18,15 +22,19 @@ Góc trên bên phải menu có nút âm thanh và toàn màn hình. Phiên bả
 
 | Hệ điều hành | Tệp | Cách chạy |
 | --- | --- | --- |
-| Windows 10/11 x64 | `setup.exe` | Chạy bộ cài cho tài khoản hiện tại rồi mở **STEM Move** trong Start. |
-| Windows x64, bản di động | `STEM-Move-Windows-x64.zip` | Giải nén toàn bộ rồi mở `STEM-Move.exe`. |
-| Linux x86-64 | `STEM-Move-Linux-x64.tar.gz` | Giải nén rồi chạy `./STEM-Move` trong thư mục trò chơi. |
+| Windows 10/11 x64 | [setup.exe](https://github.com/ttthanh154/stem-move/releases/latest/download/setup.exe) | Chạy bộ cài cho tài khoản hiện tại rồi mở **STEM Move** trong Start. |
+| Windows x64, bản di động | [STEM-Move-Windows-x64.zip](https://github.com/ttthanh154/stem-move/releases/latest/download/STEM-Move-Windows-x64.zip) | Giải nén toàn bộ rồi mở `STEM-Move.exe`. |
+| Linux x86-64 | [STEM-Move-Linux-x64.tar.gz](https://github.com/ttthanh154/stem-move/releases/latest/download/STEM-Move-Linux-x64.tar.gz) | Giải nén rồi chạy `./STEM-Move` trong thư mục trò chơi. |
 
 - **Windows** cần [Microsoft Visual C++ Redistributable x64](https://aka.ms/vs/17/release/vc_redist.x64.exe) cho ONNX Runtime. Nếu máy thiếu thư viện này, màn hình cuối của bộ cài có liên kết tải từ Microsoft. Bộ cài chưa ký số. Cài mặc định vào `%LOCALAPPDATA%\Programs\PY Talents\STEM Move`.
 - **Linux** cần môi trường đồ họa, glibc từ 2.34 và `libstdc++.so.6`. Nếu quyền chạy bị mất sau khi giải nén, dùng `chmod +x STEM-Move`.
 - Giữ thư mục `assets`, SDL3 và ONNX Runtime cạnh tệp thực thi. Kiểm tra bộ cài trên PowerShell bằng `Get-FileHash .\setup.exe -Algorithm SHA256` rồi đối chiếu với `SHA256SUMS.txt`.
 
 ## Một lượt chơi
+
+![Người chơi đứng trong vùng B để chọn Sao Hỏa](docs/Chon-dap-an.png)
+
+*Ảnh minh họa dùng khung hình thu nhỏ từ [Walking in the sands của sgu18ify](https://commons.wikimedia.org/wiki/File:Walking_in_the_sands.webm) theo [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), có thêm giao diện trò chơi.*
 
 1. Mở **Cài đặt → Camera**, chọn nguồn và bấm **Xem thử**. Đặt camera cố định, đủ sáng, chỉ để một người đứng trọn trong hình. Dọn khoảng trống hai bên. Bật hoặc tắt **Lật gương** để hướng dịch chuyển trên màn hình khớp với người chơi.
 2. Khi được nhận diện, bấm **Chơi ngay** hoặc nhấn **Enter**. Cũng có thể chọn **Chơi ngay** từ menu chính để dùng nguồn camera đang chọn. Đứng ổn định khoảng một giây rồi chờ đếm ngược ba giây.
