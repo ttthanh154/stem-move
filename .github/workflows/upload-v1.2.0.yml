@@ -1,0 +1,30 @@
+name: Attach verified STEM Move 1.2.0 packages
+on:
+  push:
+    branches: [downloads]
+    paths: ['.github/workflows/upload-v1.2.0.yml']
+permissions:
+  contents: write
+jobs:
+  attach:
+    if: github.event.before == '788c046ce7f22085ec75d66248469e1cc0a5d37cb3f173efa77e6605e718ef26' && github.repository == 'ttthanh154/stem-move'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check release files against the original SHA-256 manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in SHA256SUMS.txt setup.exe STEM-Move-Windows-x64.zip STEM-Move-Linux-x64.tar.gz STEM-Move-Source.zip STEM-Move-1.2.0-HUD.mp4 STEM-Move-1.2.0-HUD.png; do
+            curl --retry 4 --retry-all-errors -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/v1.2.0/$file" -o "$file"
+          done
+          echo '50696ac5d7d9c850e2204b432ae327933b495d4f09b960e96cc427ee19ddd315  SHA256SUMS.txt' | sha256sum -c -
+          sha256sum -c SHA256SUMS.txt
+      - name: Attach only to the matching unpublished draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases/484881971" | jq -e '.draft and .tag_name == "v1.2.0" and .target_commitish == "9730cc9bcd6b8641f16f6e0180b142c61969b9f51ecdb04a34d399790e1076ae"'
+          gh release upload v1.2.0 --repo "$GITHUB_REPOSITORY" setup.exe STEM-Move-Windows-x64.zip STEM-Move-Linux-x64.tar.gz STEM-Move-Source.zip STEM-Move-1.2.0-HUD.mp4 STEM-Move-1.2.0-HUD.png SHA256SUMS.txt
