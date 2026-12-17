@@ -1,0 +1,27 @@
+name: Attach verified Windows installer for STEM Move 1.2.1
+on:
+  push:
+    branches: [downloads]
+    paths: ['.github/workflows/upload-setup-v1.2.1.yml']
+permissions:
+  contents: write
+jobs:
+  attach:
+    if: github.event.before == 'c2bdb2a63897d36ea38532a88ac2cf9eba7bd779c930509ead8dc3d479db0389' && github.repository == 'ttthanh154/stem-move'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the Windows installer from this downloads commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --retry 4 --retry-all-errors -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/v1.2.1/setup.exe" -o setup.exe
+          echo 'a809494e5fbf808eb29702b9a362d1802d461a16e78851ec9e59aec034f1d93d  setup.exe' | sha256sum --check -
+      - name: Attach setup.exe only to the matching empty draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases/486129552" | jq -e '.draft and .tag_name == "setup-v1.2.1" and .target_commitish == "74b68ebf128fd67d7d2d87bf358cc3e1accf60c0ac5313e487c96fe99e1beec0" and (.assets | length == 0)'
+          gh release upload setup-v1.2.1 --repo "$GITHUB_REPOSITORY" setup.exe
