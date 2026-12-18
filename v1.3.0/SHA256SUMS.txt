@@ -1,0 +1,4 @@
+9ab61490569cef4cde6fd07a1eda419ac292b988f27f2bdd27e1067824c8c34f  Xe-dua-Thong-thai-Windows-x64.zip
+9003db62dcf22baa3a989cd0c2656701744fbe73ccb5bb891225262825eaf3a7  Xe-dua-Thong-thai-Linux-x64.tar.gz
+90e9a4a7b9a752dacd307e7f5fcab91c8f8c4076283089225ccc05d14b8d1921  Xe-dua-Thong-thai-Source.zip
+5a277c867c33774a99e521e84fb13b7e1eb65f74998b3f9eac58e117294f3e76  setup.exe
