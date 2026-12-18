@@ -1,3 +1,4 @@
+#include "identity.h"
 #include "app.h"
 #include "question_files.h"
 #include <atomic>
@@ -5,7 +6,7 @@
 
 namespace {
 constexpr int openEvent=0x535201, saveEvent=0x535202;
-constexpr char defaultName[]="STEM-Move.json";
+constexpr char defaultName[]="Xe-dua-Thong-thai.json";
 // Only one chooser can be pending. If the SDL queue fills, the editor
 // recovers on its next frame instead of remaining locked indefinitely.
 std::atomic<int> undelivered{0};
@@ -46,7 +47,7 @@ void App::files(bool saving) {
     dialog=true;
     toast=0;
     warning.clear();
-    static constexpr SDL_DialogFileFilter filter[]={{"Bộ câu hỏi STEM Move (*.json)","json"}};
+    static constexpr SDL_DialogFileFilter filter[]={{"Bộ câu hỏi " GAME_TITLE " (*.json)","json"}};
     if(saving) SDL_ShowSaveFileDialog(questionFiles::saved,nullptr,win,filter,1,defaultName);
     else SDL_ShowOpenFileDialog(questionFiles::opened,nullptr,win,filter,1,nullptr,false);
 }

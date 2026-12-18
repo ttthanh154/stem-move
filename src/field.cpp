@@ -7,17 +7,8 @@ float out(float t) {
     float k=1-std::clamp(t,0.f,1.f);
     return 1-k*k*k;
 }
-string advice(Stance state,const Detection& p){
-    switch(state){
-        case Stance::Missing:return "Đứng trước camera để thấy trọn người";
-        case Stance::Partial:return "Lùi lại để thấy rõ từ đầu đến hai bàn chân";
-        case Stance::Far:return "Tiến lại gần hơn một chút";
-        case Stance::Stand:return "Đứng thẳng, đặt cả hai chân xuống sàn";
-        case Stance::Feet:
-            if(footY(p)<.84f || footY(p)>.955f)return "Chỉnh góc máy để bàn chân nằm trên ô sáng";
-            return "Đặt cả hai chân trong cùng một ô";
-        default:return "";
-    }
+string advice(const Detection& p){
+    return p.found()?"Di chuyển vào giữa một ô":"Để camera thấy rõ phần thân trên";
 }
 void ray(App& a,float x,float y){
     for(auto [thick,alpha]:{std::pair{34,12},{23,21},{13,51},{8,76},{5,103}}){
@@ -49,22 +40,42 @@ void callout(App& a,float left,float width,int lane,bool result){
     float h=900.f;
     if(!a.demo && a.frameWidth>0)h=width*a.frameHeight/a.frameWidth;
     float center=left+width*a.person.x;
-    int side=(lane==2 || center>1110)?-1:1;
-    float tipX=center+side*98,tipY=418;
-    if(a.person.pose){
-        // Follow the outer arm rather than the loose person-detector box.
-        const auto& pose=*a.person.pose;
-        const auto& j=pose.joints;
-        auto arm=[&](int i){
-            float x=.56f*j[i].x+.44f*j[i+2].x;
-            return left+width*(a.person.mirrored?1-x:x);
-        };
-        float edge=side>0?std::max(arm(13),arm(14)):std::min(arm(13),arm(14));
-        tipX=edge+side*20;
-        tipY=(900-h)/2+h*(.29f*(j[13].y+j[14].y)+.21f*(j[15].y+j[16].y));
-        if(side*(tipX-center)<35 || side*(tipX-center)>210)tipX=center+side*98;
-        tipY=std::clamp(tipY,353.f,551.f);
-    } else if(a.demo) tipX=center+side*167;
+    int side=(lane==2 || (result && center>1110))?-1:1;
+    float reach=a.demo?167.f:std::clamp(width*a.person.w*.45f,74.f,255.f);
+    float tipY=418;
+    // Point to the visible contour at chest height. The person box also
+    // works when the outline is absent or the player is close to the lens.
+    if(const auto& layer=a.person.silhouette;layer && layer->height>0){
+        float v=(tipY-(900-h)/2)/h;
+        int row=int((v-layer->top)/layer->height*256);
+        int dir=a.person.mirrored?-side:side;
+        if(row>=0 && row<256)for(int i=0;i<256;++i){
+            int col=dir>0?255-i:i;
+            if(layer->mask[row*256+col]<128)continue;
+            float x=layer->left+layer->width*(col+.5f)/256;
+            float edge=left+width*(a.person.mirrored?1-x:x);
+            float distance=side*(edge-center);
+            if(distance>25 && distance<330)reach=distance+18;
+            break;
+        }
+    }
+    float tipX=center+side*reach;
+    // The contour always belongs to the live image. Stabilize only the
+    // label, keeping it still while the timer awaits a fresh confirmation.
+    if(!result && !a.demo) {
+        if(a.bubbleLane!=lane) {
+            a.bubbleX=tipX;
+            a.bubbleY=tipY;
+            a.bubbleLane=lane;
+        } else if(!a.game.holdPaused && a.person.found()) {
+            float blend=-std::expm1(-10.f*(a.clock-a.bubbleTime));
+            if(std::abs(tipX-a.bubbleX)>4) a.bubbleX+=(tipX-a.bubbleX)*blend;
+            if(std::abs(tipY-a.bubbleY)>4) a.bubbleY+=(tipY-a.bubbleY)*blend;
+        }
+        a.bubbleTime=a.clock;
+        tipX=a.bubbleX;
+        tipY=a.bubbleY;
+    }
     float elapsed=result?a.game.time:a.game.hold*a.game.progress;
     float enter=out(elapsed/.19f);
     float cx=std::clamp(tipX+side*(174-12*(1-enter)),140.f,1460.f);
@@ -109,7 +120,8 @@ void App::playfield() {
     const float left=(1600-width)*.5f,top=(900-h)*.5f;
     const bool prep=preview || resuming || game.phase==Phase::Align || game.phase==Phase::Countdown;
     const bool reveal=!prep && game.phase==Phase::Reveal;
-    int here=footLane(person);
+    int here=preview || resuming || reveal || demo ? playerLane(person) : game.trackedLane;
+    if(game.zone<0 || prep || reveal) bubbleLane=-1;
     if(!cameraTexture || left>.1f || top>.1f)backdrop();
     if(!demo && cameraTexture){
         auto id=ImTextureID(uintptr_t(cameraTexture));
@@ -145,7 +157,7 @@ void App::playfield() {
     }
     for(int i=0;i<3;i++) {
         cx[i]=800+(i-1)*strip/3;
-        bool held=!prep && !reveal && i==game.zone && here==i;
+        bool held=!prep && !reveal && i==game.zone;
         selected[i]=reveal?game.q().key==i:held || (prep && here==i);
         wrong[i]=reveal && game.choice==i && !selected[i];
         bool over=demo && !prep && !reveal && hit(cx[i]-246,743,492,135);
@@ -161,7 +173,7 @@ void App::playfield() {
         float bob=std::sin(clock*3.5f);
         dl->AddEllipseFilled(pos(x,760),{scale*(154+bob*6),20*scale},rgb(0x030635,115));
         pic("hero",x-276,196+11*bob,552,552,white,(demoGoal-demoX)*.6f,x,462);
-    } else if(cameraTexture && person.pose) {
+    } else if(cameraTexture && person.silhouette) {
         silhouette(left,top,width,h,here<0?aqua:reveal && !game.correct()?danger:green);
     }
 
@@ -191,8 +203,7 @@ void App::playfield() {
 
 void App::hud(float left,float width){
     using namespace glass;
-    Stance state=stance(person);
-    bool ready=state==Stance::Ready;
+    bool ready=(!preview && !resuming && game.trackedLane>=0) || playerLane(person)>=0;
     bool wait=!demo && !cameraTexture;
     bool prep=preview || resuming || game.phase==Phase::Align || game.phase==Phase::Countdown;
     bool reveal=!prep && game.phase==Phase::Reveal;
@@ -203,11 +214,13 @@ void App::hud(float left,float width){
     pic("brandLight",32,26,201,42);
     if(prep){
         string title=preview?"Xem thử camera":resuming?"Tiếp tục lượt chơi":
-            game.phase==Phase::Countdown?"Chuẩn bị!":ready?"Đã vào vị trí":"Đứng vào ô sáng";
+            game.phase==Phase::Countdown?"Chuẩn bị!":ready?"Đã vào vị trí":"Vào giữa một ô";
         glass::panel(*this,Header,800,87+y,940,108);
         text(wait?"Đang kết nối camera…":title,800,65+y,37,white,.5f,true,true);
         string tip=demo?"Dùng A, W, D hoặc các phím mũi tên để chọn ô.":
-                   ready?"Bước sang ô đáp án và giữ "+to_string(game.hold)+" giây.":advice(state,person);
+                   !ready?advice(person):
+                   preview?"Thử di chuyển qua các ô A, B và C.":
+                   "Giữ vị trí đến khi câu hỏi hiện ra.";
         text(tip,800,108+y,27,rgb(0xe1f9ff),.5f,false,true);
         if(preview){
             if(button("Quay lại",28,80,174,54,false,Icon::Left)){enterSettings(1);return;}
@@ -224,10 +237,10 @@ void App::hud(float left,float width){
             dial(countdownX,411,r,1-t,aqua,9);
             text(to_string(n),countdownX,407,139,white,.5f,true,true);
         }
-        if(wait || (state==Stance::Missing && !gap)){
+        if(wait || (!person.found() && !gap)){
             glass::panel(*this,Notice,800,431,544,69);
             icon(Icon::Video,578,431,33,aqua);
-            text(wait?"Đang chờ hình ảnh":"Lùi lại để camera thấy toàn thân",829,431,26);
+            text(wait?"Đang chờ hình ảnh":"Chưa tìm thấy người chơi",829,431,26);
         }
     } else {
         icon(Icon::Trophy,50,99,29,aqua);
@@ -252,22 +265,24 @@ void App::hud(float left,float width){
         text(gap?"Đang chờ camera…":"Hết giờ!   Đáp án "+string(letters[game.q().key]),800,236,32);
     } else if(reveal){
         announce();
-        if(person.confidence>0)callout(*this,left,width,game.choice,true);
+        if(person.found())callout(*this,left,width,game.choice,true);
         else {
             glass::panel(*this,Notice,800,235,513,71);
             text(game.correct()?"Chính xác!    +100 điểm":"Đáp án đúng là "+string(letters[game.q().key]),800,235,34);
         }
-    } else if(!prep && game.zone>=0 && ready) {
+    } else if(!prep && game.zone>=0) {
         callout(*this,left,width,game.zone,false);
     } else if(!prep) {
         string guide;
-        if(!ready && !demo)guide=advice(state,person);
+        if(!ready && !demo)guide=advice(person);
         else if(!game.armed)guide=demo?"Dùng A, W, D hoặc bấm vào ô trả lời":
-            game.time<2.25f?"Bước sang ô đáp án":"Muốn chọn ô này? Bước sang ô khác rồi quay lại";
+            game.time<2.25f?"Di chuyển sang ô đáp án":"Muốn chọn ô này? Sang ô khác rồi quay lại";
         if(!guide.empty()){
-            // Place the cue on the free side, never on the player's legs.
-            float px=left+person.x*width;
-            float x=person.confidence<=0?800:px>=790?291:1309;
+            // Place the cue on the free side of the player.
+            // The center lane is close to the old left/right flip point.
+            // Use its lane, not a few noisy pixels of shoulder position.
+            float x=game.trackedLane>=0 ? (game.trackedLane==0?1309:291) :
+                    !person.found()?800:person.x>=.42f?291:1309;
             float w=guide.size()<=31?400:517;
             glass::panel(*this,Notice,x,634,w,82);
             icon(demo?Icon::Keys:Icon::Step,x-w/2+42,634,33,aqua);

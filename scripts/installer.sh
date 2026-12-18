@@ -6,7 +6,7 @@ export LC_ALL=C
 shopt -s nullglob nocaseglob
 mkdir -p release
 libs=(build/windows/*.dll)
-for file in build/windows/{STEM-Move.exe,SDL3.dll,onnxruntime.dll} scripts/move.ico HUONG-DAN.txt; do
+for file in build/windows/{Xe-dua-Thong-thai.exe,SDL3.dll,onnxruntime.dll} scripts/move.ico HUONG-DAN.txt; do
     [[ -s "$file" ]] || { echo "Missing $file" >&2; exit 1; }
 done
 
@@ -36,4 +36,4 @@ check_path() {
     done < <(find assets -type d | sort -r)
     echo '!macroend'
     cat scripts/installer.nsi
-} | makensis -INPUTCHARSET UTF8 -V3 -
+} | LC_ALL=C.UTF-8 makensis -INPUTCHARSET UTF8 -V3 -

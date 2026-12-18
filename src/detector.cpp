@@ -1,3 +1,4 @@
+#include "identity.h"
 #include "detector.h"
 #include <SDL3/SDL_filesystem.h>
 #include <SDL3/SDL_loadso.h>
@@ -6,6 +7,7 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <optional>
 
 namespace {
 constexpr int side=224, pixels=side*side;
@@ -42,9 +44,30 @@ constexpr auto anchors=[] {
 struct Region {
     float left=0,top=0,width=0,height=0;
 
+    float cx() const {return left+.5f*width;}
+    float cy() const {return top+.5f*height;}
+
+    // Keep small detector fluctuations from moving the mask sampling
+    // grid. Larger steps move the crop immediately. Pixels are always live.
+    void stabilize(const Region& old,float dt) {
+        auto blend=[dt](float delta,float quiet,float snap) {
+            delta=std::abs(delta);
+            if(delta<=quiet) return 0.f;
+            return std::lerp(dt/(.12f+dt),1.f,std::min(1.f,(delta-quiet)/(snap-quiet)));
+        };
+        float dx=cx()-old.cx(),dy=cy()-old.cy();
+        float x=old.cx()+dx*blend(dx/old.width,.01f,.06f);
+        float y=old.cy()+dy*blend(dy/old.height,.01f,.06f);
+        float zoom=blend(width/old.width-1,.025f,.12f);
+        width=std::lerp(old.width,width,zoom);
+        height=std::lerp(old.height,height,zoom);
+        left=x-.5f*width;
+        top=y-.5f*height;
+    }
+
     void prepare(const unsigned char* rgb,int w,int h,float* out) const {
-        // The landmark network takes interleaved RGB in [0,1]. The crop
-        // stays upright so the segmentation and joints share the same axes.
+        // The segmentation network takes interleaved RGB in [0,1]. The crop
+        // stays upright so the mask and the source frame share the same axes.
         Sample columns[poseSide];
         for(int x=0;x<poseSide;++x) {
             float u=left+(x+.5f)*width/poseSide;
@@ -69,25 +92,16 @@ struct Region {
         }
     }
 
-    std::shared_ptr<const Pose> decode(const float* landmarks,const float* mask) const {
-        auto pose=std::make_shared<Pose>();
-        pose->left=left; pose->top=top; pose->width=width; pose->height=height;
-        // First 33 of 39 points are anatomical. Each is x,y,z in crop
-        // pixels followed by visibility and presence logits.
-        for(auto& joint:pose->joints) {
-            float x=left+landmarks[0]*width/poseSide;
-            float y=top+landmarks[1]*height/poseSide;
-            float confidence=sigmoid(std::min(landmarks[3],landmarks[4]));
-            if(std::isfinite(x+y+confidence)) joint={x,y,confidence};
-            landmarks+=5;
-        }
+    std::shared_ptr<const Silhouette> decode(const float* mask) const {
+        auto layer=std::make_shared<Silhouette>();
+        layer->left=left; layer->top=top; layer->width=width; layer->height=height;
         // The network returns logits. Keep fractional edges for the outline.
         // Beyond +/-7 sigmoid already rounds to 255 or 0 in 8-bit opacity.
         for(int i=0;i<posePixels;++i) {
             float m=mask[i];
-            pose->mask[i]=m>=7?255:m>-7?static_cast<unsigned char>(255*sigmoid(m)+.5f):0;
+            layer->mask[i]=m>=7?255:m>-7?static_cast<unsigned char>(255*sigmoid(m)+.5f):0;
         }
-        return pose;
+        return layer;
     }
 };
 
@@ -123,7 +137,7 @@ struct Letterbox {
         }
     }
 
-    Detection decode(const float* scores,const float* boxes,Region& roi) const {
+    Detection decode(const float* scores,const float* boxes,Region& roi,const Region* prior) const {
         // Discard invalid regressions (notably negative-size boxes at a
         // frame edge) before ranking, so they cannot displace a real player.
         auto candidate=[&](int i) {
@@ -131,12 +145,22 @@ struct Letterbox {
             const float* p=boxes+12*i;
             return p[2]>0 && p[3]>0 && p[5]>p[1] && std::isfinite(scores[i]);
         };
-        int best=-1;
-        for(int i=0;i<count;++i)
-            if(candidate(i) && (best<0 || scores[i]>scores[best])) best=i;
+        // Prefer a reliable detection near the last player's hips over a
+        // distant bystander. Allow a large step if no nearby match remains.
+        int best=-1,nearby=-1;
+        for(int i=0;i<count;++i) {
+            if(!candidate(i)) continue;
+            if(best<0 || scores[i]>scores[best]) best=i;
+            if(!prior || (nearby>=0 && scores[i]<=scores[nearby])) continue;
+            const float* p=boxes+i*12;
+            float dx=((anchors[i].x+p[4]-left)/w-prior->cx())/prior->width;
+            float dy=((anchors[i].y+p[5]-top)/h-prior->cy())/prior->height;
+            if(dx*dx+dy*dy<.16f*.16f) nearby=i;
+        }
+        if(nearby>=0 && sigmoid(scores[nearby])>=Detection::threshold) best=nearby;
         if(best<0) return {};
         float confidence=sigmoid(scores[best]);
-        if(confidence<.60f) return {};
+        if(confidence<Detection::threshold) return {};
         const float* peak=boxes+best*12;
         Point face{anchors[best].x+peak[0],anchors[best].y+peak[1]};
         // Merge nearby duplicate anchors of the strongest player. The first
@@ -158,26 +182,29 @@ struct Letterbox {
             total+=weight;
         }
         if(total<=0) return {};
-        // Favour the hips over the shoulders, so reaching or leaning does
-        // not switch lanes. Estimate the upright player's visible extent
-        // from the virtual body circle, then clip it to the live image.
-        float x=(.72f*hip.x+.28f*upper.x)/total-left;
+        // The person detector supplies two virtual centres. When the hips
+        // are near or below the bottom edge, favour the visible upper body.
+        // Keep the centre independent of clipping the box at a camera edge.
         float y=hip.y/total-top;
+        float high=std::clamp((y/h-.8f)*5.f,0.f,1.f);
+        float x=std::lerp(hip.x,upper.x,.4f+.45f*high)/total-left;
         radius/=total;
         if(!std::isfinite(x+y+radius) || radius<5 || radius>side*3) return {};
         float l=std::clamp((x-.4f*radius)/w,0.f,1.f),r=std::clamp((x+.4f*radius)/w,0.f,1.f);
         float t=std::clamp((y-radius)/h,0.f,1.f),b=std::clamp((y+radius)/h,0.f,1.f);
         if(r<=l || b<=t) return {};
-        // Recover the unclipped hip centre and add 25% margin for hands
-        // and shoes. The first-stage box remains unchanged for callers.
+        // The untrimmed crop keeps a 25% margin for the visual outline.
         float half=1.25f*radius;
         roi={(hip.x/total-left-half)/w,(y-half)/h,2*half/w,2*half/h};
-        return {(l+r)/2,(t+b)/2,r-l,b-t,confidence};
+        return {std::clamp(x/w,0.f,1.f),(t+b)/2,r-l,b-t,confidence};
     }
 };
 } // namespace
 
 struct Detector::State {
+    Region previous;
+    int lastWidth=0,lastHeight=0;
+    std::uint64_t lastStamp=0;
     SDL_SharedObject* library=nullptr;
     const OrtApi* api=nullptr;
     OrtEnv* env=nullptr;
@@ -191,9 +218,8 @@ struct Detector::State {
     std::array<float,count*12> boxes;
     OrtSession* poseSession=nullptr;
     OrtValue* crop=nullptr;
-    OrtValue* poseResults[3]{};
+    OrtValue* poseResults[2]{};
     std::array<float,posePixels*3> poseInput;
-    std::array<float,39*5> landmarks;
     std::array<float,1> presence;
     std::array<float,posePixels> mask;
 
@@ -237,13 +263,12 @@ struct Detector::State {
         };
         auto model=assets/"models"/"person_detection_mediapipe_2023mar.onnx";
         auto poseModel=assets/"models"/"pose_estimation_mediapipe_2023mar.onnx";
-        if(!ok(api->CreateEnv(ORT_LOGGING_LEVEL_ERROR,"STEM Move",&env)) ||
+        if(!ok(api->CreateEnv(ORT_LOGGING_LEVEL_ERROR,GAME_TITLE,&env)) ||
            !ok(api->DisableTelemetryEvents(env)) ||
            !ok(api->CreateSessionOptions(&options)) ||
            !ok(api->SetIntraOpNumThreads(options,2)) ||
            !ok(api->AddSessionConfigEntry(options,"session.intra_op.allow_spinning","0")) ||
            !ok(api->CreateSession(env,model.c_str(),options,&session)) ||
-           !ok(api->CreateSession(env,poseModel.c_str(),options,&poseSession)) ||
            !ok(api->CreateCpuMemoryInfo(OrtArenaAllocator,OrtMemTypeDefault,&info))) return false;
 
         // Bind caller-owned input and output storage once for the whole session.
@@ -251,16 +276,21 @@ struct Detector::State {
             return ok(api->CreateTensorWithDataAsOrtValue(info,data.data(),data.size()*sizeof(float),
                 shape.begin(),shape.size(),ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT,value));
         };
-        return tensor(input,{1,3,side,side},&image) &&
-               tensor(scores,{1,count,1},&results[0]) &&
-               tensor(boxes,{1,count,12},&results[1]) &&
-               tensor(poseInput,{1,poseSide,poseSide,3},&crop) &&
-               tensor(landmarks,{1,39*5},&poseResults[0]) &&
-               tensor(presence,{1,1},&poseResults[1]) &&
-               tensor(mask,{1,poseSide,poseSide,1},&poseResults[2]);
+        if(!tensor(input,{1,3,side,side},&image) ||
+           !tensor(scores,{1,count,1},&results[0]) ||
+           !tensor(boxes,{1,count,12},&results[1])) return false;
+        // The second model only draws the glow. A missing or incompatible
+        // mask model must not prevent play with the person detector.
+        if(auto* status=api->CreateSession(env,poseModel.c_str(),options,&poseSession)) {
+            api->ReleaseStatus(status);
+            return true;
+        }
+        return tensor(poseInput,{1,poseSide,poseSide,3},&crop) &&
+               tensor(presence,{1,1},&poseResults[0]) &&
+               tensor(mask,{1,poseSide,poseSide,1},&poseResults[1]);
     }
 
-    Detection run(const unsigned char* rgb,int width,int height) {
+    Detection run(const unsigned char* rgb,int width,int height,std::optional<std::uint64_t> stamp={}) {
         Letterbox frame(width,height);
         frame.prepare(rgb,width,height,input.data());
         const OrtValue* images[]={image};
@@ -271,17 +301,27 @@ struct Detector::State {
             return {};
         }
         Region roi;
-        auto player=frame.decode(scores.data(),boxes.data(),roi);
-        if(!player.confidence) return {};
+        bool recent=stamp && width==lastWidth && height==lastHeight &&
+                    *stamp>lastStamp && *stamp-lastStamp<350'000'000ULL;
+        auto player=frame.decode(scores.data(),boxes.data(),roi,recent?&previous:nullptr);
+        if(!player.found()) return {};
+        if(recent) roi.stabilize(previous,float(*stamp-lastStamp)*1.e-9f);
+        if(stamp) {
+            previous=roi;
+            lastWidth=width;
+            lastHeight=height;
+            lastStamp=*stamp;
+        }
 
+        if(!poseSession) return player;
         roi.prepare(rgb,width,height,poseInput.data());
         const OrtValue* crops[]={crop};
         const char* poseInputs[]={"input_1"};
-        const char* poseOutputs[]={"Identity","Identity_1","Identity_2"};
-        if(auto* status=api->Run(poseSession,nullptr,poseInputs,crops,1,poseOutputs,3,poseResults)) {
+        const char* poseOutputs[]={"Identity_1","Identity_2"};
+        if(auto* status=api->Run(poseSession,nullptr,poseInputs,crops,1,poseOutputs,2,poseResults)) {
             api->ReleaseStatus(status);
         } else if(presence[0]>=.5f) {
-            player.pose=roi.decode(landmarks.data(),mask.data());
+            player.silhouette=roi.decode(mask.data());
         }
         return player;
     }
@@ -302,4 +342,9 @@ bool Detector::init(const std::filesystem::path& assets,std::string& error) {
 Detection Detector::detect(const unsigned char* rgb,int width,int height) {
     if(!state || !rgb || width<=0 || height<=0) return {};
     return state->run(rgb,width,height);
+}
+
+Detection Detector::track(const unsigned char* rgb,int width,int height,std::uint64_t stamp) {
+    if(!state || !rgb || width<=0 || height<=0) return {};
+    return state->run(rgb,width,height,stamp);
 }

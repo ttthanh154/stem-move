@@ -39,99 +39,19 @@ void Quiz::begin(const Deck& deck,const Options& o) {
     if(order.size()>size_t(o.count)) order.resize(o.count);
     seconds=o.seconds;hold=o.hold;remaining=float(seconds);
 }
-int Quiz::lane(float x) {
-    // Equal thirds with a small neutral strip at each boundary.
-    if(!std::isfinite(x) || x<0 || x>1) return -1;
-    if(std::abs(3*x-1)<.046f || std::abs(3*x-2)<.046f) return -1;
-    return std::min(2,int(x*3));
+int Quiz::lane(float x,int previous) {
+    if(!(x>=0 && x<=1)) return -1;
+    int i=std::min(2,int(x*3));
+    // Enter a new lane only when clearly past the divider. An established
+    // hold can come closer to the line, but never cross it for credit.
+    float margin=(i==previous)?.004f:.020f;
+    if((i>0 && x<i/3.f+margin) || (i<2 && x>(i+1)/3.f-margin)) return -1;
+    return i;
 }
 
-namespace {
-struct StanceInfo {
-    Stance state=Stance::Missing;
-    std::array<float,2> feet{};
-    float x=.5f,y=.9f;
-    int lane=-1;
-};
-bool visible(const Joint& j,float threshold=.42f) {
-    return j.confidence>=threshold && j.x>.008f && j.x<.992f && j.y>.005f && j.y<.992f;
+int playerLane(const Detection& p,int previous) {
+    return p.found()?Quiz::lane(p.x,previous):-1;
 }
-StanceInfo inspect(const Detection& p) {
-    StanceInfo out;
-    if(!(p.confidence>0)) return out;
-    if(p.simulated) {
-        out.x=p.x;
-        out.feet={p.x,p.x};
-        out.lane=Quiz::lane(p.x);
-        out.state=out.lane<0?Stance::Feet:Stance::Ready;
-        return out;
-    }
-    out.state=Stance::Partial;
-    if(!p.pose || p.confidence<.35f) return out;
-    auto& j=p.pose->joints;
-    // MediaPipe landmarks refer to the source image. The detection box
-    // may be mirrored and smoothed independently, so it never drives input.
-    auto screen=[&](float x){return p.mirrored?1-x:x;};
-    for(int i:{0,11,12,23,24,25,26,27,28})
-        if(!visible(j[i])) return out;
-    std::array<float,2> sole;
-    for(int i=0;i<2;++i) {
-        const auto& ankle=j[27+i];
-        const auto& heel=j[29+i];
-        const auto& toe=j[31+i];
-        bool back=visible(heel,.32f),front=visible(toe,.32f);
-        if(!back && !front) return out;
-        // Either shoe marker can be obscured by the other in a frontal
-        // view. Never invent a foot from a knee or the detector rectangle.
-        float shoeX=back && front?(heel.x+toe.x)*.5f:(back?heel:toe).x;
-        out.feet[i]=screen((ankle.x+shoeX)*.5f);
-        sole[i]=back && front?std::max(heel.y,toe.y):(back?heel:toe).y;
-    }
-    std::sort(out.feet.begin(),out.feet.end());
-    out.x=(out.feet[0]+out.feet[1])*.5f;
-    out.y=(sole[0]+sole[1])*.5f;
-
-    // The pose model reports a nose, not a crown. Leave room for the
-    // upper head and keep both shoes clear of the frame edge.
-    float span=out.y-j[0].y;
-    float crown=j[0].y-.09f*span;
-    if(crown<.13f || out.y-crown>.82f || std::max(sole[0],sole[1])>.975f) return out;
-    if(span<.5f) {out.state=Stance::Far;return out;}
-    out.state=Stance::Stand;
-    float shoulders=(j[11].y+j[12].y)*.5f;
-    float hips=(j[23].y+j[24].y)*.5f;
-    float lean=std::abs(j[11].x+j[12].x-j[23].x-j[24].x)*.5f;
-    if(shoulders-j[0].y<.045f*span || hips-shoulders<.19f*span ||
-       lean>.19f*span || std::abs(sole[0]-sole[1])>.105f*span) return out;
-
-    for(int i=0;i<2;++i) {
-        auto hip=j[23+i],knee=j[25+i],ankle=j[27+i];
-        float leg=ankle.y-hip.y;
-        // Each leg must extend downwards; reject seated, lifted and deeply
-        // bent knees without constraining where the player's hands are.
-        if(leg<.375f*span || knee.y-hip.y<.13f*span || ankle.y-knee.y<.13f*span ||
-           std::abs(knee.x-(hip.x+ankle.x)*.5f)>.24f*leg+.012f ||
-           std::abs(ankle.x-hip.x)>.45f*leg+.016f ||
-           sole[i]<ankle.y-.015f || sole[i]-ankle.y>.17f*span) return out;
-    }
-    out.state=Stance::Feet;
-    if(std::min(sole[0],sole[1])<.84f || std::max(sole[0],sole[1])>.955f) return out;
-    int lane=Quiz::lane(out.x);
-    if(lane<0) return out;
-    for(int i=0;i<2;++i) {
-        if(Quiz::lane(out.feet[i])!=lane || Quiz::lane(screen(j[27+i].x))!=lane ||
-           Quiz::lane(screen(j[23+i].x))!=lane) return out;
-    }
-    out.state=Stance::Ready;
-    out.lane=lane;
-    return out;
-}
-}
-
-Stance stance(const Detection& d){return inspect(d).state;}
-float footX(const Detection& d){return inspect(d).x;}
-float footY(const Detection& d){return inspect(d).y;}
-int footLane(const Detection& d){return inspect(d).lane;}
 
 void Quiz::clearProgress() {
     zone=candidate=-1;
@@ -139,18 +59,17 @@ void Quiz::clearProgress() {
 }
 void Quiz::cancelHold() {
     clearProgress();
-    steady=sinceSample=0;
-    armed=anchored=false;
+    steady=sinceSample=uncertain=missing=0;
+    trackedLane=-1;
+    holdPaused=armed=anchored=false;
     if(phase==Phase::Countdown) {phase=Phase::Align;time=0;}
 }
 void Quiz::rearm(const Detection& p) {
     cancelHold();
-    missing=0;
-    auto body=inspect(p);
-    if(body.state!=Stance::Ready) return;
+    trackedLane=playerLane(p);
+    if(trackedLane<0) return;
     anchored=true;
-    anchor=body.x;
-    startFeet=body.feet;
+    anchor=p.x;
 }
 void Quiz::next(const Detection& p) {
     phase=Phase::Question;
@@ -167,7 +86,7 @@ void Quiz::settle(int i) {
 }
 void Quiz::update(float dt,const Detection& person,bool fresh) {
     if(!(dt>0) || phase==Phase::End) return;
-    time+=dt;
+    if(phase!=Phase::Countdown || !holdPaused) time+=dt;
     if(phase==Phase::Reveal) {
         if(time>=2.35f) {
             if(index+1==int(order.size())) {phase=Phase::End;time=0;}
@@ -179,36 +98,59 @@ void Quiz::update(float dt,const Detection& person,bool fresh) {
         remaining=std::max(0.f,remaining-dt);
         if(remaining<=0) {settle(-1);return;}
     }
-    auto body=inspect(person);
-    bool lost=body.state==Stance::Missing || body.state==Stance::Partial;
-    missing=lost?missing+dt:0;
     sinceSample+=dt;
-    // Motion blur can hide an ankle for two frames at 15 Hz. Retain only
-    // the movement across that gap. Even one bad frame clears the hold.
-    // A longer absence or frozen feed requires a new starting stance.
-    if(sinceSample>.42f || missing>.17f || body.state==Stance::Far) {
-        cancelHold();
-        if(body.state!=Stance::Ready) return;
-    }
-    float step=std::min(sinceSample,.25f);
-    if(fresh) sinceSample=0;
-    if(body.state!=Stance::Ready) {
-        // Crossing a separator breaks the hold, but retains the starting
-        // lane so a continuous step out and back is possible.
+    // A stalled camera must never finish an answer. Do not inspect a
+    // display frame twice, even if the render rate exceeds the camera rate.
+    if(sinceSample>.42f) cancelHold();
+    if(!fresh) return;
+    float elapsed=sinceSample;
+    sinceSample=0;
+    float step=std::min(elapsed,.25f);
+    int here=playerLane(person,trackedLane);
+    // Once a sample is clearly inside a new lane, a smaller wobble on
+    // that same side should not repeatedly restart the confirmation window.
+    if(here<0 && phase==Phase::Question && candidate>=0)
+        here=playerLane(person,candidate);
+    // Bound the grace period even when a noisy signal alternates between
+    // a divider, another lane, and a missed detection.
+    auto interrupt=[&] {
+        holdPaused=true;
+        uncertain+=elapsed;
+        if(uncertain<.32f) return;
+        trackedLane=-1;
         if(phase==Phase::Question) clearProgress();
         else cancelHold();
+    };
+    if(here<0) {
+        // Crossing a divider is normal movement. Only actual loss of the
+        // person can discard the starting position and require a new move.
+        candidate=-1;
+        delay=0;
+        missing=person.found()?0:missing+elapsed;
+        if(missing>=.45f) cancelHold();
+        else interrupt();
         return;
     }
-    if(!fresh) return;
+    bool recovering=holdPaused;
+    // Do not let alternating good/bad observations perpetually renew the
+    // grace period. It ends only with two consecutive reliable samples.
+    if(recovering && here==trackedLane) uncertain+=elapsed;
+    holdPaused=false;
+    missing=0;
     if(!anchored && !(phase==Phase::Question && person.simulated)) {
         rearm(person);
         return;
     }
     if(phase==Phase::Align || phase==Phase::Countdown) {
-        if(body.lane!=lane(anchor) || std::abs(body.x-anchor)>.09f) {
+        if(here!=lane(anchor) || std::abs(person.x-anchor)>.09f) {
+            // A lone jump in the detector output is not a new starting position.
+            if(candidate!=here) {candidate=here;interrupt();return;}
             rearm(person);
             return;
         }
+        candidate=-1;
+        if(recovering) return;
+        uncertain=0;
         if(phase==Phase::Align) {
             steady+=step;
             if(steady>=.8f) {phase=Phase::Countdown;time=0;}
@@ -219,22 +161,36 @@ void Quiz::update(float dt,const Detection& person,bool fresh) {
     if(!armed) {
         // Keyboard demo is armed explicitly by the selected key or button.
         if(person.simulated) return;
-        float dx=body.x-anchor;
-        float sign=dx<0?-1.f:1.f;
-        if(body.lane==lane(anchor) || std::abs(dx)<.15f ||
-           sign*(body.feet[0]-startFeet[0])<.1f || sign*(body.feet[1]-startFeet[1])<.1f) {
+        // A confirmed change of lane is the motion requirement. No fixed
+        // stride length, pose landmarks or contact with the floor are needed.
+        if(here==lane(anchor)) {
+            trackedLane=here;
+            uncertain=0;
             clearProgress();
             return;
         }
-        // Ignore a single stray detection. The next sample must confirm
-        // the same destination before the visible dwell timer can start.
-        if(candidate!=body.lane) {candidate=body.lane;delay=0;return;}
-        delay+=step;
-        if(delay<.095f) return;
-        armed=true;
     }
-    if(zone!=body.lane) {zone=body.lane;dwell=0;}
-    else dwell+=step;
+
+    if(here!=zone) {
+        // Confirm a step before arming OR replacing an established hold.
+        // A one-frame jump cannot steal the existing lane or its time.
+        if(!person.simulated) {
+            if(candidate!=here) {candidate=here;delay=0;}
+            else delay+=step;
+            if(delay<.095f) {
+                if(zone>=0) interrupt();
+                return;
+            }
+        }
+        armed=true;
+        zone=here;
+        dwell=uncertain=0;
+    } else if(!recovering) {
+        uncertain=0;
+        dwell+=step;
+    }
+    candidate=-1;
+    trackedLane=zone;
     progress=std::clamp(dwell/hold,0.f,1.f);
     if(dwell>=hold) settle(zone);
 }

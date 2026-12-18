@@ -1,24 +1,27 @@
 #pragma once
 #include <array>
+#include <cstdint>
 #include <filesystem>
 #include <memory>
 #include <string>
 
-// Positions use normalized, unmirrored source coordinates and may extend
-// outside the frame. MediaPipe joint order and a row-major opacity mask.
-struct Joint { float x=0,y=0,confidence=0; };
-struct Pose {
-    std::array<Joint,33> joints{};
+// A purely visual layer in normalized, unmirrored camera coordinates.
+// The crop may extend outside the frame.
+struct Silhouette {
     std::array<unsigned char,256*256> mask{};
     float left=0,top=0,width=0,height=0;
 };
 
-// Coordinates in the original, non-mirrored image. The box is specified
-// by its centre and size. A zero confidence means no reliable detection.
+// The detector returns normalized camera coordinates. App::observe applies
+// the screen mirror to x exactly once. The outline never drives the quiz.
 struct Detection {
+    static constexpr float threshold=.60f;
     float x=.5f, y=.5f, w=0, h=0, confidence=0;
-    std::shared_ptr<const Pose> pose{};
+    std::shared_ptr<const Silhouette> silhouette{};
     bool mirrored=false, simulated=false;
+    bool found() const {
+        return confidence>=threshold && confidence<=1 && x>=0 && x<=1;
+    }
 };
 
 // One instance per inference worker. RGB24 rows must be tightly packed.
@@ -28,6 +31,8 @@ public:
     ~Detector();
     bool init(const std::filesystem::path& assets, std::string& error);
     Detection detect(const unsigned char* rgb, int width, int height);
+    // One continuous camera feed, timestamped at capture in nanoseconds.
+    Detection track(const unsigned char* rgb, int width, int height, std::uint64_t stamp);
 private:
     struct State;
     std::unique_ptr<State> state;

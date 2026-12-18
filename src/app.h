@@ -92,7 +92,7 @@ struct App {
     void showMenu();
     void playfield();
     void hud(float left,float width);
-    std::weak_ptr<const Pose> outlinePose;
+    std::weak_ptr<const Silhouette> outlineSource;
     SDL_Texture* outline=nullptr;
     void silhouette(float left,float top,float width,float height,ImU32 glow);
     float sceneAge=0;
@@ -115,6 +115,8 @@ struct App {
     float demoX=.5f,demoGoal=.5f;
     float countdownX=276, driftX=0, driftY=0;
     Detection person{};
+    int bubbleLane=-1;
+    float bubbleX=0,bubbleY=0,bubbleTime=0;
     string fault;
     void refresh();
     void connect(bool testOnly=false,bool simulate=false,bool resume=false);

@@ -1,4 +1,4 @@
-"""Run the STEM Move self-test against a private, looping MJPEG feed."""
+"""Run the Xe đua “Thông thái” self-test against a private, looping MJPEG feed."""
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import os

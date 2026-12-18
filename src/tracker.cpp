@@ -35,7 +35,7 @@ void Tracker::start(const std::filesystem::path& assets) {
                 Uint64 stamp=submitted;
                 submitted=0;
                 lock.unlock();
-                auto person=detector.detect(input.data(),width,height);
+                auto person=detector.track(input.data(),width,height,stamp);
                 lock.lock();
                 input.swap(processed);
                 readyWidth=width;

@@ -1,3 +1,4 @@
+#include "identity.h"
 #include "app.h"
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_sdlrenderer3.h"
@@ -10,10 +11,11 @@ static fs::path utf8path(const char* p){return fs::path(reinterpret_cast<const c
 
 void App::init(bool headless) {
     testing=headless;
-    SDL_SetAppMetadata("STEM Move","1.2.0","vn.pytalents.stemmove");
+    SDL_SetAppMetadata(GAME_TITLE,GAME_VERSION,"vn.pytalents.stemmove");
     if(!SDL_Init(SDL_INIT_VIDEO)) throw std::runtime_error(SDL_GetError());
     assets=utf8path(SDL_GetBasePath())/"assets";
     if(!testing) {
+        // Keep the original data directory so upgrades find existing decks.
         char* dir=SDL_GetPrefPath("PY Talents","STEM Move");
         if(!dir) throw std::runtime_error(SDL_GetError());
         home=utf8path(dir);
@@ -32,7 +34,7 @@ void App::init(bool headless) {
     if(saved.empty()) options.sample=true;
     deck=options.sample?sample:saved;
     options.count=std::min(int(deck.size()),options.count);
-    win=SDL_CreateWindow("STEM Move  |  PY Talents",testing?1920:1280,testing?1080:720,
+    win=SDL_CreateWindow(GAME_TITLE "  |  PY Talents",testing?1920:1280,testing?1080:720,
                          SDL_WINDOW_RESIZABLE|SDL_WINDOW_HIDDEN);
     if(!win) throw std::runtime_error(SDL_GetError());
     SDL_SetWindowMinimumSize(win,800,450);
@@ -171,7 +173,7 @@ void App::event(SDL_Event& e) {
         } else if(panel==Panel::Pause && (accept || k==SDLK_SPACE))resume();
         else if(panel==Panel::Result && accept)connect(false,demo);
         else if(panel==Panel::Fault && accept)connect(preview,false,resuming);
-        else if(panel==Panel::Preview && accept && stance(person)==Stance::Ready){
+        else if(panel==Panel::Preview && accept && playerLane(person)>=0){
             panel=Panel::Play;preview=false;game.begin(deck,options);
         }
         break;
@@ -205,7 +207,7 @@ void App::draw() {
     dl=ImGui::GetBackgroundDrawList();
     if(testing && movieFrame>=0 && fault=="credits") {
         backdrop();
-        modal(210,163,1180,563,"STEM Move");
+        modal(210,163,1180,563,GAME_TITLE);
         text("Video minh họa nhận diện người",800,338,39,lime);
         text("“Walking in the sands”  •  sgu18ify  •  CC BY 3.0",800,417,35);
         text("https://commons.wikimedia.org/wiki/File:Walking_in_the_sands.webm",800,487,29,hint,.5f,false);
@@ -298,7 +300,7 @@ int main(int argc,char** argv) {
         app.shutdown();
     }catch(const std::exception& e){
         std::cerr<<e.what()<<std::endl;
-        if(!test) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR,"STEM Move",e.what(),nullptr);
+        if(!test) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR,GAME_TITLE,e.what(),nullptr);
         return 1;
     }
     return 0;

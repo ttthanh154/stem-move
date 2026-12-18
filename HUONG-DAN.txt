@@ -1,17 +1,20 @@
-STEM MOVE 1.2.0  •  PY TALENTS
+XE ĐUA “THÔNG THÁI” 1.3.0  •  PY TALENTS
 Đố vui vận động cho một người chơi
+
+Đây là tên mới của STEM Move. Bản nâng cấp giữ lại bộ đề, cài đặt
+và tên webcam đã lưu. Mở game bằng tên mới trong menu Start.
 
 CÀI ĐẶT
 
-• Windows 10/11 x64 — Chạy setup.exe rồi mở STEM Move từ menu Start.
+• Windows 10/11 x64 — Chạy setup.exe rồi mở Xe đua “Thông thái” từ Start.
   Bộ cài dành cho tài khoản hiện tại, chưa có chữ ký số. Nếu máy thiếu
   Microsoft Visual C++ x64, dùng liên kết trên màn hình cuối của bộ cài
   để tải và cài vc_redist.x64.exe, sau đó mở lại trò chơi.
   Tải từ Microsoft tại https://aka.ms/vs/17/release/vc_redist.x64.exe
-• Windows bản ZIP — Giải nén toàn bộ rồi mở STEM-Move.exe.
+• Windows bản ZIP — Giải nén toàn bộ rồi mở Xe-dua-Thong-thai.exe.
 • Linux x86-64 — Giải nén gói .tar.gz. Trong thư mục vừa giải nén,
-  chạy ./STEM-Move. Cần glibc 2.34 trở lên và libstdc++.so.6.
-  Nếu thiếu quyền chạy, dùng chmod +x STEM-Move.
+  chạy ./Xe-dua-Thong-thai. Cần glibc 2.34 trở lên và libstdc++.so.6.
+  Nếu thiếu quyền chạy, dùng chmod +x Xe-dua-Thong-thai.
 
 Giữ nguyên thư mục assets và các thư viện bên cạnh tệp chạy.
 
@@ -23,37 +26,34 @@ Giữ nguyên thư mục assets và các thư viện bên cạnh tệp chạy.
 2. Cố định camera theo chiều ngang. Đứng đối diện camera, ánh sáng chiếu
    từ phía trước. Mở Cài đặt > Camera, chọn thiết bị rồi nhấn Xem thử.
    Đổi Lật gương nếu hình di chuyển ngược hướng mong muốn.
-3. Căn để cơ thể chiếm khoảng hai phần ba chiều cao khung hình. Chừa
-   chỗ trên đầu và một dải sàn dưới hai bàn chân. Bước thử qua cả ba ô.
-   Ở mỗi ô, kiểm tra xem hình có thấy rõ từ đầu đến hai bàn chân không.
-4. Đứng thẳng, đặt cả hai chân trong một ô. Khi game nhận diện được tư
-   thế, chọn Chơi ngay hoặc nhấn Enter. Bạn cũng có thể chọn Chơi ngay
-   từ menu chính để dùng camera đã chọn. Đứng yên khoảng một giây rồi
-   giữ tư thế suốt ba giây đếm ngược.
+3. Chỉ cần camera thấy rõ phần thân trên. Thử di chuyển ngang qua ba ô
+   A, B, C và kiểm tra ô sáng có đi theo mình không. Nếu không tới được
+   hai ô bên, lùi lại một chút để có thêm chỗ di chuyển.
+4. Vào giữa một ô rồi chọn Chơi ngay hoặc nhấn Enter. Bạn cũng có thể
+   chọn Chơi ngay từ menu chính. Giữ vị trí khoảng một giây để bắt đầu
+   đếm ngược rồi chờ câu hỏi xuất hiện.
 
-CHỌN ĐÁP ÁN BẰNG HAI CHÂN
+CHỌN ĐÁP ÁN BẰNG CÁCH DI CHUYỂN
 
         A  •  Bên trái       B  •  Ở giữa       C  •  Bên phải
 
-Đợi câu hỏi xuất hiện rồi mới bước. Bước ngang sang ô muốn chọn, đưa
-chân còn lại theo. Đứng thẳng, giữ cả hai bàn chân và hông gọn trong ô,
-cách xa vạch chia. Khi ô bắt đầu đếm thời gian giữ vị trí, đứng yên
-đến khi game chốt đáp án. Mặc định mỗi lần giữ mất 2 giây.
+Sau khi câu hỏi hiện ra, di chuyển ngang sang ô muốn chọn. Game theo
+dõi tâm người theo chiều ngang. Khi ô sáng lên và đồng hồ xác nhận
+xuất hiện, hãy giữ vị trí đến khi game chốt đáp án. Mặc định là 2 giây.
+Bạn có thể đổi ý bằng cách di chuyển sang ô khác trước khi hết thời gian
+giữ. Đồng hồ sẽ đếm lại từ đầu ở ô mới.
 
-NẾU BẠN ĐÃ ĐỨNG TRONG Ô MUỐN CHỌN
+NẾU BẠN ĐANG Ở Ô MUỐN CHỌN
 
-Ví dụ, bạn đang ở B và muốn chọn B, kể cả hai câu liên tiếp.
-
-1. Chờ câu hỏi mới hiện ra. Bước cả hai chân sang ô A hoặc C.
-2. Khi ô bên cạnh vừa bắt đầu đếm thời gian giữ, bước ngay về B
-   để game chưa kịp chốt ô đó. Giữ toàn thân trong hình khi di chuyển.
-3. Đứng yên trong B đến khi game chốt đáp án.
+Mỗi câu cần một lần chuyển ô để tránh tự chọn lại đáp án trước. Ví dụ,
+nếu đang ở B và muốn chọn B, hãy sang A hoặc C. Khi ô đó sáng lên,
+quay về B trước khi đồng hồ chốt đáp án rồi giữ vị trí ở B.
 
 Khi mới tập, vào Cài đặt > Trò chơi, đặt Giữ vị trí để chọn thành 3 giây
 để có thêm thời gian quay lại. Có thể tăng Thời gian mỗi câu lên 30 giây.
 
 Mỗi câu đúng cộng 100 điểm. Sai hoặc hết giờ được 0 điểm. Game hiện
-đáp án rồi tự chuyển câu. Mỗi câu mới cần một bước chuyển ô mới.
+đáp án rồi tự chuyển câu.
 
 CHƠI THỬ KHÔNG CẦN CAMERA
 
@@ -65,7 +65,7 @@ Phím chọn ô và thao tác bấm đáp án chỉ dùng trong chế độ chơ
 TẠM DỪNG VÀ CHƠI LẠI
 
 • Nhấn Esc hoặc phím cách để tạm dừng và tiếp tục. Khi tạm dừng, game
-  ngắt camera. Lúc tiếp tục, chờ nhận diện lại rồi bước sang ô khác.
+  ngắt camera. Lúc tiếp tục, chờ nhận diện lại rồi di chuyển sang ô khác.
 • F11 bật hoặc tắt toàn màn hình. Ở bảng kết quả, nhấn Enter để chơi lại
   hoặc Esc để về menu chính. Chọn Thoát để đóng ứng dụng.
 
@@ -108,15 +108,16 @@ KHI GẶP SỰ CỐ
   đang dùng camera. Vào Cài đặt > Camera > Webcam / USB, nhấn Tìm lại.
 • Hình chậm hoặc ngắt quãng — Thử nguồn 720p, giữ điện thoại thức và
   kiểm tra Wi-Fi. Dùng webcam USB nếu mạng không ổn định.
-• Chưa đếm ngược — Lùi lại nếu hình cắt đầu hoặc chân. Tiến lại gần
-  nếu người quá nhỏ. Đứng thẳng, hai chân chạm sàn trong cùng một ô.
-• Ô chưa bắt đầu đếm — Chuyển hẳn cả hai chân sang một ô khác sau khi
-  câu hỏi xuất hiện. Chỉ nghiêng người, vẫy tay, nhấc một chân hoặc
-  dịch nhẹ trong ô cũ sẽ không kích hoạt lựa chọn.
-• Mất tiến độ — Đổi ô, đứng vắt qua vạch hoặc khuỵu gối sâu làm thời
-  gian giữ bắt đầu lại. Nếu mất dấu toàn thân, ra khỏi hình hoặc hình
-  bị đứng, chờ nhận diện lại rồi thực hiện một bước chuyển ô mới.
-  Khi camera vẫn có hình nhưng mất dấu người, đồng hồ câu hỏi vẫn chạy.
+• Chưa đếm ngược — Kiểm tra ánh sáng và hướng camera. Giữ phần thân
+  trên ở giữa một ô, tránh đứng đúng trên vạch chia.
+• Ô chưa bắt đầu đếm — Chờ câu hỏi xuất hiện rồi di chuyển sang ô khác.
+  Chỉ di chuyển trong ô xuất phát sẽ không kích hoạt lựa chọn.
+• Camera thoáng mất dấu — Giữ vị trí trong ô. Đồng hồ xác nhận tạm
+  dừng và đếm tiếp khi camera nhận lại người chơi ở cùng ô.
+• Mất tiến độ — Đổi ô hoặc ở trên vạch quá lâu sẽ làm thời gian giữ
+  bắt đầu lại. Nếu mất dấu kéo dài hoặc hình bị đứng, chờ nhận diện
+  lại rồi di chuyển sang ô khác. Khi camera vẫn có hình nhưng mất dấu
+  người, đồng hồ câu hỏi vẫn chạy.
 
 DỮ LIỆU TRÊN MÁY
 
@@ -124,4 +125,4 @@ Game xử lý hình ảnh trên máy, không ghi video và không gửi hình l�
 dịch vụ đám mây. Câu hỏi và thiết lập nằm trong thư mục người dùng.
 Windows thường dùng %APPDATA%\PY Talents\STEM Move.
 Linux thường dùng ~/.local/share/PY Talents/STEM Move.
-Gỡ STEM Move trong Cài đặt > Ứng dụng của Windows vẫn giữ dữ liệu này.
+Gỡ trò chơi trong Cài đặt > Ứng dụng của Windows vẫn giữ dữ liệu này.

@@ -98,7 +98,7 @@ void App::settings(){
                 fit(number+o.camera,800,443,822,66,31);
             }
             text("Dùng camera của máy, camera USB hoặc điện thoại ở chế độ webcam.",300,531,26,hint,0,false);
-            text("Đặt máy ngang, thấy trọn đầu và hai chân. Chừa chỗ để bước sang hai bên.",300,573,26,hint,0,false);
+            text("Đặt máy ngang để thấy rõ phần thân trên và có chỗ di chuyển sang hai bên.",300,573,26,hint,0,false);
         } else {
             text("Địa chỉ phát MJPEG trên điện thoại",300,364,29,white,0);
             ImGui::SetNextWindowPos(pos(300,408));ImGui::SetNextWindowSize({999*scale,71*scale});

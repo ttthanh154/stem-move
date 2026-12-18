@@ -1,10 +1,18 @@
-# Nhận diện người chơi trên CPU
+# Theo dõi người chơi trên CPU
 
-`Detector` nhận khung hình RGB24 liền hàng, xử lý trong RAM và trả về vị trí chưa lật. Nên để một người chơi đứng trọn trong hình và đủ sáng. Bộ nhận diện không lưu ảnh, không gửi ảnh qua mạng và tắt telemetry của ONNX Runtime.
+`Detector` xử lý các khung hình RGB24 trong RAM và trả về tọa độ chuẩn hóa trước khi lật gương. Trò chơi dành cho một người trong khung hình. ONNX Runtime tắt telemetry. Game không lưu ảnh hay gửi ảnh ra ngoài.
 
-Mô hình đầu chọn người có độ tin cậy cao nhất từ 0,60 trở lên và ước lượng tâm hông, vai, bán kính cơ thể. Mô hình thứ hai chỉ chạy khi đã tìm thấy người. Vùng xử lý là hình vuông quanh tâm hông, nới thêm 25% theo bán kính. Phần ngoài khung hình được đệm đen để giữ nguyên tỉ lệ.
+## Tọa độ chọn ô
 
-Nếu độ tin cậy của tư thế đạt 0,50, `Detection::pose` chứa 33 điểm cơ thể theo thứ tự MediaPipe và mặt nạ 256 × 256. Giá trị mỗi điểm ảnh của mặt nạ chạy từ 0 đến 255 theo xác suất thuộc về người chơi. Tọa độ khớp và vùng mặt nạ tính theo chiều rộng và chiều cao ảnh gốc. Chúng có thể vượt ngoài ảnh. Độ tin cậy của khớp lấy giá trị thấp hơn giữa xác suất hiện diện và xác suất nhìn thấy. Khi tư thế chưa đủ rõ, kết quả nhận diện người vẫn còn và `pose` để trống.
+MediaPipe Person Detector tìm người với độ tin cậy từ 0,60. Khi có nhiều ứng viên, trò chơi ưu tiên vị trí gần người vừa nhận diện. Nếu trong 350 mili giây không nhận ra người hoặc độ phân giải thay đổi, game bỏ vị trí cũ và tìm lại trên toàn khung hình.
+
+Mô hình trả về hai tâm ước lượng, một ở vùng hông và một ở phần thân trên. Game tăng trọng số của phần thân trên khi vùng hông tiến tới hoặc vượt mép dưới hình. Tọa độ ngang được lấy trước khi cắt khung bao theo biên ảnh để người chơi ở sát mép vẫn chọn đúng ô. Việc chọn đáp án chỉ dùng tọa độ ngang của người và độ tin cậy. Trò chơi không kiểm tra tư thế, chiều cao, chân hay vị trí trên sàn.
+
+## Hiệu ứng viền sáng
+
+Sau khi nhận ra người, game dùng vùng xử lý hình vuông nới thêm 25% theo bán kính cơ thể. Phần ngoài khung hình được đệm đen để giữ nguyên tỉ lệ. Trò chơi chỉ yêu cầu đầu ra độ tin cậy và mặt nạ của mô hình thứ hai. Khi độ tin cậy đạt 0,50, `Detection::silhouette` chứa mặt nạ 256 × 256 với độ đục từ 0 đến 255. Vùng mặt nạ và khung hình dùng chung tọa độ để viền bám theo ảnh gốc.
+
+Nếu thiếu mô hình tạo viền hoặc không có mặt nạ phù hợp, nhận diện người và đồng hồ chọn đáp án vẫn hoạt động. Mô hình nhận diện người và thư viện ONNX Runtime luôn cần thiết khi chơi bằng camera.
 
 ## Nguồn và giấy phép
 

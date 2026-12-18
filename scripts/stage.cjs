@@ -20,7 +20,7 @@ let title='<defs>'+grad('ice',['#fff','#f5ffff','#c2f8ff','#60daff'])+grad('gold
 title+='<g transform="rotate(-5 300 154)">'+path('M14 80 H231 L166 134 H1 L85 107 H8 L74 88','#16e5ff')+
  path('M380 174 L597 154 L544 275 H285Z','#096bff')
 for(let i=0;i<2;i++)title+='<g transform="translate('+(461+49*i)+' 55) skewX(-9)">'+path('M0 0 L44 0 L76 48 L44 96 H0 L32 48Z','#062075')+path('M4 3 H32 L62 46 L32 89 H4 L34 46Z',i?'#30e6ff':'#fff')+'</g>'
-for(const [text,x,y,size,fill,edge] of [['STEM',90,141,156,'ice','#058aff'],['MOVE',45,268,179,'gold','#dc5500']]){
+for(const [text,x,y,size,fill,edge] of [['XE ĐUA',72,131,121,'ice','#058aff'],['“THÔNG THÁI”',18,265,90,'gold','#dc5500']]){
  title+='<g font-family="Exo 2" font-style="italic" font-weight="900" font-size="'+size+'" letter-spacing="-4" stroke-linejoin="round">'+
  [[16,28,'#01082c'],[5,27,'#032a83'],[0,23,'#03205d'],[0,8,edge],[0,1,'url(#'+fill+')']].map(([dy,w,c])=>'<text x="'+x+'" y="'+(y+dy)+'" fill="'+c+'" stroke="'+c+'" stroke-width="'+w+'">'+text+'</text>').join('')+'</g>'
 }

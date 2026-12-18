@@ -65,14 +65,15 @@ void App::showFrame(const unsigned char* bytes,int w,int h) {
     frameStamp=SDL_GetTicksNS();
 }
 void App::observe(const Detection& incoming,bool mirrored) {
-    if(incoming.confidence<=0) {person={};return;}
+    if(!incoming.found()) {person={};return;}
     auto p=incoming;
     p.mirrored=mirrored;
     if(mirrored)p.x=1-p.x;
-    if(person.confidence>0) {
+    if(person.found() && person.mirrored==mirrored) {
         // Smooth stationary jitter without lagging behind big sideways steps.
-        float k=std::abs(p.x-person.x)>.067f?.87f:.5f;
-        p.x=person.x+(p.x-person.x)*k;
+        float dx=p.x-person.x;
+        float k=std::abs(dx)>.06f?.9f:.4f;
+        p.x=std::abs(dx)<.003f?person.x:person.x+dx*k;
         p.y=person.y+(p.y-person.y)*.34f;
         p.w=person.w+(p.w-person.w)*.31f;
         p.h=person.h+(p.h-person.h)*.31f;
@@ -131,7 +132,7 @@ bool App::cameraTick(float dt) {
 }
 void App::playTick(float dt,bool fresh) {
     if(resuming) {
-        if(!fresh || stance(person)!=Stance::Ready)return;
+        if(!fresh || playerLane(person)<0)return;
         resuming=false;
         if(game.phase==Phase::Question)game.rearm(person);
     }

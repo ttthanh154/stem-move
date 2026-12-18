@@ -17,7 +17,7 @@ struct Mask {
     // throwing away the fractional coverage at hair, fingers and shoe tips.
     std::array<unsigned char,n*n> a{};
     int x0=n-1,y0=n-1,x1=0,y1=0;
-    explicit Mask(const Pose& p,float pixel) {
+    explicit Mask(const Silhouette& p,float pixel) {
         auto row=[](const unsigned char* s){return s[-1]+s[0]*2+s[1];};
         for(int y=1;y<n-1;++y) {
             int first=n,last=0;
@@ -128,11 +128,11 @@ bool updateOutline(SDL_Texture* texture,const Mask& mask,float pixel,ImU32 tint,
 } // namespace
 
 void App::silhouette(float left,float top,float width,float height,ImU32 glow) {
-    auto pose=person.pose;
-    if(!pose || !cameraTexture || !person.confidence || width<=0 || height<=0)return;
-    float pixel=(pose->width*width+pose->height*height)*(.5f/n);
+    auto layer=person.silhouette;
+    if(!layer || !cameraTexture || !person.confidence || width<=0 || height<=0)return;
+    float pixel=(layer->width*width+layer->height*height)*(.5f/n);
     if(!std::isfinite(pixel) || pixel<.5f)return;
-    Mask mask(*pose,pixel);
+    Mask mask(*layer,pixel);
     if(mask.x1<mask.x0)return;
     if(!outline) {
         outline=SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA32,SDL_TEXTUREACCESS_STREAMING,
@@ -140,21 +140,21 @@ void App::silhouette(float left,float top,float width,float height,ImU32 glow) {
         if(!outline)return;
         SDL_SetTextureBlendMode(outline,SDL_BLENDMODE_BLEND);
         SDL_SetTextureScaleMode(outline,SDL_SCALEMODE_LINEAR);
-        outlinePose.reset();
+        outlineSource.reset();
     }
-    // A reveal can change the accent while the detector holds its last pose.
+    // A reveal can change the accent while the detector holds its last mask.
     constexpr auto tintKey="vn.pytalents.move.outline_rgb";
     auto properties=SDL_GetTextureProperties(outline);
     auto tint=opacity(glow,0);
-    if(outlinePose.lock()!=pose || SDL_GetNumberProperty(properties,tintKey,-1)!=tint){
-        if(!updateOutline(outline,mask,pixel,tint,top+height*pose->top,height*pose->height))return;
+    if(outlineSource.lock()!=layer || SDL_GetNumberProperty(properties,tintKey,-1)!=tint){
+        if(!updateOutline(outline,mask,pixel,tint,top+height*layer->top,height*layer->height))return;
         SDL_SetNumberProperty(properties,tintKey,tint);
-        outlinePose=pose;
+        outlineSource=layer;
     }
     // Keep UVs in raw sensor space. Only the destination is reflected, never
-    // the landmarks or their crop, and the ROI may extend past the frame.
-    auto u=[&](int x){return pose->left+pose->width*((x+.5f)/n);};
-    auto v=[&](int y){return pose->top+pose->height*((y+.5f)/n);};
+    // the pixels or their crop, and the ROI may extend past the frame.
+    auto u=[&](int x){return layer->left+layer->width*((x+.5f)/n);};
+    auto v=[&](int y){return layer->top+layer->height*((y+.5f)/n);};
     auto place=[&](float s,float t){
         return pos(left+width*(person.mirrored?1-s:s),top+height*t);
     };

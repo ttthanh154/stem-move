@@ -6,7 +6,9 @@ SetCompressor /SOLID lzma
 SetCompressorDictSize 16
 SetDatablockOptimize on
 CRCCheck on
-Name "STEM Move"
+!searchparse /file "src/identity.h" '#define GAME_TITLE "' GAME_TITLE '"'
+!searchparse /file "src/identity.h" '#define GAME_VERSION "' VERSION '"'
+Name "${GAME_TITLE}"
 BrandingText "PY Talents"
 OutFile "release/setup.exe"
 
@@ -14,17 +16,17 @@ OutFile "release/setup.exe"
 !include "x64.nsh"
 !include "WinVer.nsh"
 !include "FileFunc.nsh"
-!define DIR "$LOCALAPPDATA\Programs\PY Talents\STEM Move"
+!define DIR "$LOCALAPPDATA\Programs\PY Talents\${GAME_TITLE}"
+!define LEGACY_DIR "$LOCALAPPDATA\Programs\PY Talents\STEM Move"
 !define ARP "Software\Microsoft\Windows\CurrentVersion\Uninstall\PYTalents.STEMMove"
-!define VERSION "1.2.0"
 !define VC_URL "https://aka.ms/vs/17/release/vc_redist.x64.exe"
 Var missingCRT
 InstallDir "${DIR}"
 
 VIProductVersion "${VERSION}.0"
-VIAddVersionKey /LANG=1066 "ProductName" "STEM Move"
+VIAddVersionKey /LANG=1066 "ProductName" "${GAME_TITLE}"
 VIAddVersionKey /LANG=1066 "CompanyName" "PY Talents"
-VIAddVersionKey /LANG=1066 "FileDescription" "Cài đặt STEM Move"
+VIAddVersionKey /LANG=1066 "FileDescription" "Cài đặt ${GAME_TITLE}"
 VIAddVersionKey /LANG=1066 "ProductVersion" "${VERSION}"
 VIAddVersionKey /LANG=1066 "FileVersion" "${VERSION}"
 VIAddVersionKey /LANG=1066 "LegalCopyright" "Xem các giấy phép trong assets\licenses"
@@ -32,20 +34,20 @@ VIAddVersionKey /LANG=1066 "LegalCopyright" "Xem các giấy phép trong assets\
 !define MUI_ICON "scripts/move.ico"
 !define MUI_UNICON "scripts/move.ico"
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEPAGE_TITLE "Cài đặt STEM Move"
-!define MUI_WELCOMEPAGE_TEXT "Trò chơi đố vui vận động của PY Talents.$\r$\n$\r$\nTrò chơi chạy ngoại tuyến và chỉ cài cho tài khoản Windows hiện tại.$\r$\n$\r$\nThư mục cài đặt$\r$\n$INSTDIR$\r$\n$\r$\nHãy đóng STEM Move trước khi cài bản mới. Bộ câu hỏi đã lưu sẽ được giữ nguyên."
+!define MUI_WELCOMEPAGE_TITLE "Cài đặt ${GAME_TITLE}"
+!define MUI_WELCOMEPAGE_TEXT "Trò chơi đố vui vận động của PY Talents.$\r$\n$\r$\nTrò chơi chạy ngoại tuyến và chỉ cài cho tài khoản Windows hiện tại.$\r$\n$\r$\nThư mục cài đặt$\r$\n$INSTDIR$\r$\n$\r$\nHãy đóng ${GAME_TITLE} trước khi cài bản mới. Bộ câu hỏi đã lưu sẽ được giữ nguyên."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
-!define MUI_FINISHPAGE_TITLE "Đã cài đặt STEM Move"
+!define MUI_FINISHPAGE_TITLE "Đã cài đặt ${GAME_TITLE}"
 !define MUI_FINISHPAGE_TEXT_LARGE
-!define MUI_FINISHPAGE_TEXT "Bạn có thể mở STEM Move từ menu Start.$\r$\n$\r$\nĐứng trước webcam và di chuyển sang trái, vào giữa hoặc sang phải để chọn đáp án."
-!define MUI_FINISHPAGE_RUN "$INSTDIR\STEM-Move.exe"
+!define MUI_FINISHPAGE_TEXT "Bạn có thể mở ${GAME_TITLE} từ menu Start.$\r$\n$\r$\nĐứng trước webcam và di chuyển sang trái, vào giữa hoặc sang phải để chọn đáp án."
+!define MUI_FINISHPAGE_RUN "$INSTDIR\Xe-dua-Thong-thai.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Chơi ngay"
 !define MUI_FINISHPAGE_LINK "Tải Visual C++ x64 từ Microsoft"
 !define MUI_FINISHPAGE_LINK_LOCATION "${VC_URL}"
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW FinishPage
 !insertmacro MUI_PAGE_FINISH
-!define MUI_UNCONFIRMPAGE_TEXT_TOP "Gỡ STEM Move khỏi tài khoản này? Bộ câu hỏi và thiết lập riêng sẽ được giữ lại."
+!define MUI_UNCONFIRMPAGE_TEXT_TOP "Gỡ ${GAME_TITLE} khỏi tài khoản này? Bộ câu hỏi và thiết lập riêng sẽ được giữ lại."
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_UNPAGE_FINISH
@@ -55,7 +57,7 @@ Function FinishPage
   ${If} $missingCRT == 1
     ${NSD_Uncheck} $mui.FinishPage.Run
     ShowWindow $mui.FinishPage.Run ${SW_HIDE}
-    ${NSD_SetText} $mui.FinishPage.Text "Máy thiếu thư viện Microsoft Visual C++ x64.$\r$\n$\r$\nHãy tải và cài vc_redist.x64.exe từ liên kết bên dưới rồi mở STEM Move từ menu Start."
+    ${NSD_SetText} $mui.FinishPage.Text "Máy thiếu thư viện Microsoft Visual C++ x64.$\r$\n$\r$\nHãy tải và cài vc_redist.x64.exe từ liên kết bên dưới rồi mở ${GAME_TITLE} từ menu Start."
   ${Else}
     ShowWindow $mui.FinishPage.Link ${SW_HIDE}
   ${EndIf}
@@ -76,13 +78,19 @@ Function .onInit
   ${EndIf}
   SetShellVarContext current
   SetRegView 64
-  StrCpy $INSTDIR "${DIR}"
+  ; Reuse the registered installation of this game on an upgrade.
+  ReadRegStr $0 HKCU "${ARP}" "InstallLocation"
+  ${If} $0 == "${LEGACY_DIR}"
+    StrCpy $INSTDIR "${LEGACY_DIR}"
+  ${Else}
+    StrCpy $INSTDIR "${DIR}"
+  ${EndIf}
 FunctionEnd
 
-Section "STEM Move"
+Section "${GAME_TITLE}"
   SetOutPath "$INSTDIR"
   SetOverwrite on
-  File "build/windows/STEM-Move.exe"
+  File "build/windows/Xe-dua-Thong-thai.exe"
   !insertmacro InstallLibraries
   StrCpy $missingCRT 0
   !insertmacro CheckCRT MSVCP140.dll
@@ -98,10 +106,10 @@ Section "STEM Move"
   SetOutPath "$INSTDIR"
   ClearErrors
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  CreateShortcut "$SMPROGRAMS\STEM Move.lnk" "$INSTDIR\STEM-Move.exe" "" "$INSTDIR\STEM-Move.exe" 0
-  WriteRegStr HKCU "${ARP}" "DisplayName" "STEM Move"
+  CreateShortcut "$SMPROGRAMS\${GAME_TITLE}.lnk" "$INSTDIR\Xe-dua-Thong-thai.exe" "" "$INSTDIR\Xe-dua-Thong-thai.exe" 0
+  WriteRegStr HKCU "${ARP}" "DisplayName" "${GAME_TITLE}"
   WriteRegStr HKCU "${ARP}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "${ARP}" "DisplayIcon" "$INSTDIR\STEM-Move.exe,0"
+  WriteRegStr HKCU "${ARP}" "DisplayIcon" "$INSTDIR\Xe-dua-Thong-thai.exe,0"
   WriteRegStr HKCU "${ARP}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${ARP}" "Publisher" "PY Talents"
   WriteRegStr HKCU "${ARP}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
@@ -109,7 +117,11 @@ Section "STEM Move"
   WriteRegDWORD HKCU "${ARP}" "NoModify" 1
   WriteRegDWORD HKCU "${ARP}" "NoRepair" 1
   IfErrors 0 +2
-    Abort "Không thể đăng ký STEM Move cho tài khoản này."
+    Abort "Không thể đăng ký ${GAME_TITLE} cho tài khoản này."
+  ${If} $INSTDIR == "${LEGACY_DIR}"
+    Delete "$SMPROGRAMS\STEM Move.lnk"
+    Delete "$INSTDIR\STEM-Move.exe"
+  ${EndIf}
   ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
   WriteRegDWORD HKCU "${ARP}" "EstimatedSize" $0
 SectionEnd
@@ -118,16 +130,17 @@ Function un.onInit
   SetShellVarContext current
   SetRegView 64
   ${If} $INSTDIR != "${DIR}"
-    Abort "Hãy gỡ STEM Move qua mục Ứng dụng trong Cài đặt Windows."
+  ${AndIf} $INSTDIR != "${LEGACY_DIR}"
+    Abort "Hãy gỡ ${GAME_TITLE} qua mục Ứng dụng trong Cài đặt Windows."
   ${EndIf}
 FunctionEnd
 
 Section "Uninstall"
   ClearErrors
-  Delete "$INSTDIR\STEM-Move.exe"
+  Delete "$INSTDIR\Xe-dua-Thong-thai.exe"
   IfErrors 0 +2
-    Abort "Hãy đóng STEM Move trước khi gỡ cài đặt."
-  Delete "$SMPROGRAMS\STEM Move.lnk"
+    Abort "Hãy đóng ${GAME_TITLE} trước khi gỡ cài đặt."
+  Delete "$SMPROGRAMS\${GAME_TITLE}.lnk"
   Delete "$INSTDIR\HUONG-DAN.txt"
   !insertmacro RemovePayload
   Delete "$INSTDIR\Uninstall.exe"

@@ -11,11 +11,11 @@ ifeq ($(PLATFORM),windows)
   CROSS ?= x86_64-w64-mingw32-
   CXX = $(CROSS)g++
   LIBS = $(SDL)/win/libSDL3.dll.a -mwindows -static -lws2_32
-  APP = $(OUT)/STEM-Move.exe
+  APP = $(OUT)/Xe-dua-Thong-thai.exe
   RUNTIME = $(OUT)/SDL3.dll $(OUT)/onnxruntime.dll
   OBJECTS += $(OUT)/icon.o
 else
-  APP = $(OUT)/STEM-Move
+  APP = $(OUT)/Xe-dua-Thong-thai
   LIBS = $(SDL)/linux/libSDL3.so.0 -Wl,-rpath,'$$ORIGIN' -pthread
   RUNTIME = $(OUT)/libSDL3.so.0 $(OUT)/libonnxruntime.so
 endif
@@ -43,9 +43,9 @@ $(APP): $(OBJECTS)
 $(OUT)/%.o: %.cpp
 	@mkdir -p $(dir $@)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -c $< -o $@
-$(OUT)/icon.o: scripts/icon.rc scripts/move.ico
+$(OUT)/icon.o: scripts/icon.rc src/identity.h scripts/move.ico
 	@mkdir -p $(OUT)
-	$(CROSS)windres -I scripts -i $< -o $@
+	$(CROSS)windres --codepage=65001 -I scripts -I src -i $< -o $@
 test: all
 	SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy $(APP) --self-test
 -include $(OBJECTS:.o=.d)
