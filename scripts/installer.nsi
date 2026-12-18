@@ -16,8 +16,13 @@ OutFile "release/setup.exe"
 !include "x64.nsh"
 !include "WinVer.nsh"
 !include "FileFunc.nsh"
-!define DIR "$LOCALAPPDATA\Programs\PY Talents\${GAME_TITLE}"
-!define LEGACY_DIR "$LOCALAPPDATA\Programs\PY Talents\STEM Move"
+; Install by product ID. The previous titles are now used by the other game.
+!define DIR "$LOCALAPPDATA\Programs\PY Talents\STEM Move"
+!define OLD_TITLE "Xe đua “Thông thái”"
+!define OLD_DIR "$LOCALAPPDATA\Programs\PY Talents\${OLD_TITLE}"
+!define OLD_EXE "Xe-dua-Thong-thai.exe"
+!define START_DIR "$SMPROGRAMS\PY Talents"
+Var previousInstall
 !define ARP "Software\Microsoft\Windows\CurrentVersion\Uninstall\PYTalents.STEMMove"
 !define VC_URL "https://aka.ms/vs/17/release/vc_redist.x64.exe"
 Var missingCRT
@@ -35,13 +40,13 @@ VIAddVersionKey /LANG=1066 "LegalCopyright" "Xem các giấy phép trong assets\
 !define MUI_UNICON "scripts/move.ico"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Cài đặt ${GAME_TITLE}"
-!define MUI_WELCOMEPAGE_TEXT "Trò chơi đố vui vận động của PY Talents.$\r$\n$\r$\nTrò chơi chạy ngoại tuyến và chỉ cài cho tài khoản Windows hiện tại.$\r$\n$\r$\nThư mục cài đặt$\r$\n$INSTDIR$\r$\n$\r$\nHãy đóng ${GAME_TITLE} trước khi cài bản mới. Bộ câu hỏi đã lưu sẽ được giữ nguyên."
+!define MUI_WELCOMEPAGE_TEXT "Trò chơi đố vui vận động của PY Talents.$\r$\n$\r$\nTrò chơi chạy ngoại tuyến và chỉ cài cho tài khoản Windows hiện tại.$\r$\n$\r$\nThư mục cài đặt$\r$\n$INSTDIR$\r$\n$\r$\nHãy đóng trò chơi trước khi cập nhật. Bộ câu hỏi đã lưu sẽ được giữ nguyên."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_TITLE "Đã cài đặt ${GAME_TITLE}"
 !define MUI_FINISHPAGE_TEXT_LARGE
 !define MUI_FINISHPAGE_TEXT "Bạn có thể mở ${GAME_TITLE} từ menu Start.$\r$\n$\r$\nĐứng trước webcam và di chuyển sang trái, vào giữa hoặc sang phải để chọn đáp án."
-!define MUI_FINISHPAGE_RUN "$INSTDIR\Xe-dua-Thong-thai.exe"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\Giai-do-Tri-luc.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Chơi ngay"
 !define MUI_FINISHPAGE_LINK "Tải Visual C++ x64 từ Microsoft"
 !define MUI_FINISHPAGE_LINK_LOCATION "${VC_URL}"
@@ -78,19 +83,25 @@ Function .onInit
   ${EndIf}
   SetShellVarContext current
   SetRegView 64
-  ; Reuse the registered installation of this game on an upgrade.
+  StrCpy $INSTDIR "${DIR}"
+  ; Only migrate the known installation of this exact product and version.
+  ; An upgrade from the original STEM release may already use the stable path.
   ReadRegStr $0 HKCU "${ARP}" "InstallLocation"
-  ${If} $0 == "${LEGACY_DIR}"
-    StrCpy $INSTDIR "${LEGACY_DIR}"
-  ${Else}
-    StrCpy $INSTDIR "${DIR}"
+  ReadRegStr $1 HKCU "${ARP}" "DisplayVersion"
+  ReadRegStr $2 HKCU "${ARP}" "DisplayIcon"
+  ${If} $0 == "${OLD_DIR}"
+  ${OrIf} $0 == "${DIR}"
+    ${If} $1 == "1.3.0"
+    ${AndIf} $2 == "$0\${OLD_EXE},0"
+      StrCpy $previousInstall "$0"
+    ${EndIf}
   ${EndIf}
 FunctionEnd
 
 Section "${GAME_TITLE}"
   SetOutPath "$INSTDIR"
   SetOverwrite on
-  File "build/windows/Xe-dua-Thong-thai.exe"
+  File "build/windows/Giai-do-Tri-luc.exe"
   !insertmacro InstallLibraries
   StrCpy $missingCRT 0
   !insertmacro CheckCRT MSVCP140.dll
@@ -106,10 +117,11 @@ Section "${GAME_TITLE}"
   SetOutPath "$INSTDIR"
   ClearErrors
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  CreateShortcut "$SMPROGRAMS\${GAME_TITLE}.lnk" "$INSTDIR\Xe-dua-Thong-thai.exe" "" "$INSTDIR\Xe-dua-Thong-thai.exe" 0
+  CreateDirectory "${START_DIR}"
+  CreateShortcut "${START_DIR}\${GAME_TITLE}.lnk" "$INSTDIR\Giai-do-Tri-luc.exe" "" "$INSTDIR\Giai-do-Tri-luc.exe" 0
   WriteRegStr HKCU "${ARP}" "DisplayName" "${GAME_TITLE}"
   WriteRegStr HKCU "${ARP}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "${ARP}" "DisplayIcon" "$INSTDIR\Xe-dua-Thong-thai.exe,0"
+  WriteRegStr HKCU "${ARP}" "DisplayIcon" "$INSTDIR\Giai-do-Tri-luc.exe,0"
   WriteRegStr HKCU "${ARP}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${ARP}" "Publisher" "PY Talents"
   WriteRegStr HKCU "${ARP}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
@@ -118,7 +130,21 @@ Section "${GAME_TITLE}"
   WriteRegDWORD HKCU "${ARP}" "NoRepair" 1
   IfErrors 0 +2
     Abort "Không thể đăng ký ${GAME_TITLE} cho tài khoản này."
-  ${If} $INSTDIR == "${LEGACY_DIR}"
+  ; Create the new shortcut before retiring the old root-level shortcut.
+  ${If} $previousInstall != ""
+    Delete "$SMPROGRAMS\${OLD_TITLE}.lnk"
+    Delete "$previousInstall\${OLD_EXE}"
+    ${If} $previousInstall == "${OLD_DIR}"
+      ; Remove only shipped files. Teacher exports in the old folder survive.
+      StrCpy $INSTDIR "$previousInstall"
+      Delete "$INSTDIR\HUONG-DAN.txt"
+      !insertmacro RemovePayload
+      Delete "$INSTDIR\Uninstall.exe"
+      RMDir "$INSTDIR"
+      StrCpy $INSTDIR "${DIR}"
+    ${EndIf}
+  ${EndIf}
+  ${If} ${FileExists} "$INSTDIR\STEM-Move.exe"
     Delete "$SMPROGRAMS\STEM Move.lnk"
     Delete "$INSTDIR\STEM-Move.exe"
   ${EndIf}
@@ -130,17 +156,17 @@ Function un.onInit
   SetShellVarContext current
   SetRegView 64
   ${If} $INSTDIR != "${DIR}"
-  ${AndIf} $INSTDIR != "${LEGACY_DIR}"
     Abort "Hãy gỡ ${GAME_TITLE} qua mục Ứng dụng trong Cài đặt Windows."
   ${EndIf}
 FunctionEnd
 
 Section "Uninstall"
   ClearErrors
-  Delete "$INSTDIR\Xe-dua-Thong-thai.exe"
+  Delete "$INSTDIR\Giai-do-Tri-luc.exe"
   IfErrors 0 +2
     Abort "Hãy đóng ${GAME_TITLE} trước khi gỡ cài đặt."
-  Delete "$SMPROGRAMS\${GAME_TITLE}.lnk"
+  Delete "${START_DIR}\${GAME_TITLE}.lnk"
+  RMDir "${START_DIR}"
   Delete "$INSTDIR\HUONG-DAN.txt"
   !insertmacro RemovePayload
   Delete "$INSTDIR\Uninstall.exe"

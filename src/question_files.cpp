@@ -6,7 +6,7 @@
 
 namespace {
 constexpr int openEvent=0x535201, saveEvent=0x535202;
-constexpr char defaultName[]="Xe-dua-Thong-thai.json";
+constexpr char defaultName[]="Giai-do-Tri-luc.json";
 // Only one chooser can be pending. If the SDL queue fills, the editor
 // recovers on its next frame instead of remaining locked indefinitely.
 std::atomic<int> undelivered{0};

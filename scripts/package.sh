@@ -4,16 +4,16 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export LC_ALL=C
 shopt -s nullglob nocaseglob
-win=Xe-dua-Thong-thai-Windows-x64
-linux=Xe-dua-Thong-thai-Linux-x64
-source_zip=Xe-dua-Thong-thai-Source.zip
+win=Giai-do-Tri-luc-Windows-x64
+linux=Giai-do-Tri-luc-Linux-x64
+source_zip=Giai-do-Tri-luc-Source.zip
 packages=("$win.zip" "$linux.tar.gz" "$source_zip")
 src=(src assets vendor scripts docs tests .gitignore HUONG-DAN.txt README.md Makefile)
 dlls=(build/windows/*.dll)
 libs=(build/portable/*.so build/portable/*.so.*)
 onnx=(build/portable/libonnxruntime.so*)
-for file in build/windows/{Xe-dua-Thong-thai.exe,SDL3.dll,onnxruntime.dll} \
-            build/portable/{Xe-dua-Thong-thai,libSDL3.so.0} "${onnx[0]:-build/portable/libonnxruntime.so*}"; do
+for file in build/windows/{Giai-do-Tri-luc.exe,SDL3.dll,onnxruntime.dll} \
+            build/portable/{Giai-do-Tri-luc,libSDL3.so.0} "${onnx[0]:-build/portable/libonnxruntime.so*}"; do
     [[ -s "$file" ]] || { echo "Missing $file" >&2; exit 1; }
 done
 for path in "${src[@]}"; do
@@ -26,12 +26,12 @@ for name in "$win" "$linux"; do
     mkdir "$stage/$name"
     cp -R assets HUONG-DAN.txt "$stage/$name/"
 done
-cp -L build/windows/Xe-dua-Thong-thai.exe "${dlls[@]}" "$stage/$win/"
+cp -L build/windows/Giai-do-Tri-luc.exe "${dlls[@]}" "$stage/$win/"
 # Resolve build-time symlinks so a portable archive never points back to
 # a developer's build tree. Preserve links between duplicate library names.
-cp -L --preserve=links build/portable/Xe-dua-Thong-thai "${libs[@]}" "$stage/$linux/"
+cp -L --preserve=links build/portable/Giai-do-Tri-luc "${libs[@]}" "$stage/$linux/"
 chmod -R u+rwX,go+rX "$stage/$win" "$stage/$linux"
-chmod 755 "$stage/$linux/Xe-dua-Thong-thai"
+chmod 755 "$stage/$linux/Giai-do-Tri-luc"
 (
     cd "$stage"
     zip -q -r "$win.zip" "$win"

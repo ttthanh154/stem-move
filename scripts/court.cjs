@@ -15,13 +15,13 @@ const stops=(colors)=>colors.map((color,i)=>'<stop offset="'+i/(colors.length-1)
 const radial=(id,...c)=>'<radialGradient id="'+id+'">'+stops(c)+'</radialGradient>'
 const grad=(id,x,y,...c)=>'<linearGradient id="'+id+'" x2="'+x+'" y2="'+y+'">'+stops(c)+'</linearGradient>'
 const lime='#d1ff38',ice='#eaf3ff',white='#fdfdfd'
-// The condensed second line leaves space for all Vietnamese accents.
+// Preserve the accents above ĐỐ and below Ự at every menu size.
 const lettering=(words,x,y,size,sx,fill)=>
  mat('translate('+x+' '+y+') scale('+sx+' 1)',
   '<text font-family="Exo 2" font-style="italic" font-weight="900" font-size="'+size+'" letter-spacing="-2" fill="'+fill+'">'+words+'</text>')
-let mark=lettering('XE ĐUA',78,250,337,.913,white)
-mark+=seq(3,i=>mat('translate('+(1220+i*76)+' 15) skewX(-10)',path('M0 0H55L97 115L55 230H0L42 115Z',lime,1-.31*i)))
-mark+=lettering('“THÔNG THÁI”',0,541,256,.837,lime)
+let mark=lettering('GIẢI ĐỐ',70,264,237,1.26,white)
+mark+=seq(3,i=>mat('translate('+(1195+i*76)+' 47) skewX(-10) scale(1 .94)',path('M0 0H55L97 115L55 230H0L42 115Z',lime,1-.31*i)))
+mark+=lettering('“TRÍ LỰC”',5,501,218,1.42,lime)
 write('wordmark',1450,555,mark)
 const defs='<defs>'+grad('ground',1,.3,'#070b16','#0a1023','#111b47')+
  radial('blue','#5469ff','#284bfe .85','#2e40ff .45','#1627bb 0')+

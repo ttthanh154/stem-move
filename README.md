@@ -1,6 +1,6 @@
-# Xe đua “Thông thái” 1.3.0 · PY Talents
+# Giải đố “Trí lực” 1.3.1 · PY Talents
 
-Xe đua “Thông thái” là tên mới của **STEM Move**. Đây là trò chơi đố vui vận động bằng tiếng Việt cho một người trên Windows và Linux x64. **Đọc câu hỏi, di chuyển sang ô A, B hoặc C rồi giữ vị trí để chọn.**
+Giải đố “Trí lực” là tên mới của **STEM Move**. Đây là trò chơi đố vui vận động bằng tiếng Việt cho một người trên Windows và Linux x64. **Đọc câu hỏi, di chuyển sang ô A, B hoặc C rồi giữ vị trí để chọn.**
 
 Từ phiên bản **1.2.2**, camera chỉ cần nhận ra người chơi. Game dùng vị trí ngang của người trong hình, kể cả khi camera chỉ thấy phần thân trên. Viền sáng là hiệu ứng hiển thị độc lập với việc chọn ô.
 
@@ -8,7 +8,7 @@ Từ phiên bản **1.2.2**, camera chỉ cần nhận ra người chơi. Game d
 
 [**Các bản phát hành trên GitHub**](https://github.com/ttthanh154/stem-move/releases) · [Video giao diện bản 1.2.0](https://github.com/ttthanh154/stem-move/releases/download/v1.2.0/STEM-Move-1.2.0-HUD.mp4)
 
-![Menu chính Xe đua “Thông thái” với robot PY Talents](docs/Menu.png)
+![Menu chính Giải đố “Trí lực” với robot PY Talents](docs/Menu.png)
 
 ## Chơi bằng camera
 
@@ -21,7 +21,7 @@ Từ phiên bản **1.2.2**, camera chỉ cần nhận ra người chơi. Game d
 
 ### Chọn đáp án
 
-![Ba ô trả lời trong Xe đua “Thông thái”](docs/Chon-dap-an.png)
+![Ba ô trả lời trong Giải đố “Trí lực”](docs/Chon-dap-an.png)
 
 *Ảnh minh họa giao diện bản 1.2.0 với ảnh người chơi do AI tạo. Từ bản 1.2.2, bạn có thể chơi khi khung hình chỉ từ thắt lưng trở lên.*
 
@@ -48,16 +48,16 @@ Chọn **Chơi thử bằng phím** từ menu. Khi câu hỏi hiện lên, dùng
 
 ## Cài đặt
 
-Các tên tệp dưới đây áp dụng từ bản 1.3.0. Chọn gói phù hợp trên [trang phát hành](https://github.com/ttthanh154/stem-move/releases) và kiểm tra số phiên bản trước khi tải. Nếu tự biên dịch từ mã nguồn, hãy xem [cách đóng gói](#biên-dịch-từ-mã-nguồn).
+Các tên tệp dưới đây áp dụng từ bản 1.3.1. Chọn gói phù hợp trên [trang phát hành](https://github.com/ttthanh154/stem-move/releases) và kiểm tra số phiên bản trước khi tải. Nếu tự biên dịch từ mã nguồn, hãy xem [cách đóng gói](#biên-dịch-từ-mã-nguồn).
 
 | Hệ điều hành | Tệp | Cách chạy |
 | --- | --- | --- |
-| Windows 10/11 x64 | `setup.exe` | Chạy bộ cài cho tài khoản hiện tại rồi mở **Xe đua “Thông thái”** trong Start. |
-| Windows x64, bản di động | `Xe-dua-Thong-thai-Windows-x64.zip` | Giải nén toàn bộ rồi mở `Xe-dua-Thong-thai.exe`. |
-| Linux x86-64 | `Xe-dua-Thong-thai-Linux-x64.tar.gz` | Giải nén rồi chạy `./Xe-dua-Thong-thai` trong thư mục trò chơi. |
+| Windows 10/11 x64 | `setup.exe` | Chạy bộ cài cho tài khoản hiện tại rồi mở **Giải đố “Trí lực”** trong Start. |
+| Windows x64, bản di động | `Giai-do-Tri-luc-Windows-x64.zip` | Giải nén toàn bộ rồi mở `Giai-do-Tri-luc.exe`. |
+| Linux x86-64 | `Giai-do-Tri-luc-Linux-x64.tar.gz` | Giải nén rồi chạy `./Giai-do-Tri-luc` trong thư mục trò chơi. |
 
-- **Windows** cần [Microsoft Visual C++ Redistributable x64](https://aka.ms/vs/17/release/vc_redist.x64.exe) cho ONNX Runtime. Nếu máy thiếu thư viện này, màn hình cuối của bộ cài có liên kết tải từ Microsoft. Bộ cài chưa ký số. Khi cài mới, game nằm ở `%LOCALAPPDATA%\Programs\PY Talents\Xe đua “Thông thái”`. Khi nâng cấp, bộ cài giữ thư mục cũ, thay lối tắt trên Start và giữ nguyên dữ liệu cá nhân.
-- **Linux** cần môi trường đồ họa, glibc từ 2.34 và `libstdc++.so.6`. Nếu quyền chạy bị mất sau khi giải nén, dùng `chmod +x Xe-dua-Thong-thai`.
+- **Windows** cần [Microsoft Visual C++ Redistributable x64](https://aka.ms/vs/17/release/vc_redist.x64.exe) cho ONNX Runtime. Nếu máy thiếu thư viện này, màn hình cuối của bộ cài có liên kết tải từ Microsoft. Bộ cài chưa ký số. Khi cài mới, game nằm ở `%LOCALAPPDATA%\Programs\PY Talents\STEM Move`. Bản 1.3.1 sửa tên game trong bản 1.3.0, giữ dữ liệu cá nhân và tạo lối tắt mới trong Start → PY Talents.
+- **Linux** cần môi trường đồ họa, glibc từ 2.34 và `libstdc++.so.6`. Nếu quyền chạy bị mất sau khi giải nén, dùng `chmod +x Giai-do-Tri-luc`.
 - Giữ thư mục `assets`, SDL3 và ONNX Runtime cạnh tệp thực thi. Kiểm tra bộ cài trên PowerShell bằng `Get-FileHash .\setup.exe -Algorithm SHA256` rồi đối chiếu với `SHA256SUMS.txt` của cùng phiên bản.
 
 ## Cấu hình trò chơi
@@ -111,14 +111,14 @@ Các phụ thuộc nằm trong `vendor/` và mô hình có sẵn trong `assets/m
 make -j4
 make test
 python3 tests/phone.py
-./build/linux/Xe-dua-Thong-thai
+./build/linux/Giai-do-Tri-luc
 ```
 
 **Bản Linux di động** có thể dùng Zig 0.14.1 làm trình điều khiển Clang để nhắm đến glibc 2.34.
 
 ```sh
 make -j4 PLATFORM=portable CXX="zig c++ -target x86_64-linux-gnu.2.34 -mcpu=baseline" LINKFLAGS="-s -Wl,--gc-sections"
-SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy build/portable/Xe-dua-Thong-thai --self-test
+SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy build/portable/Giai-do-Tri-luc --self-test
 ```
 
 **Bản Windows x64** biên dịch chéo trên Linux bằng LLVM-MinGW UCRT. Thêm thư mục `bin` của bộ công cụ vào `PATH`. Để tạo bộ cài, cần `makensis` của NSIS 3.11 hỗ trợ `amd64-unicode`.
@@ -128,14 +128,14 @@ make -j4 PLATFORM=windows
 bash scripts/installer.sh
 ```
 
-Để tạo cả bộ cài, hai gói di động, gói nguồn `Xe-dua-Thong-thai-Source.zip` và `SHA256SUMS.txt`, cài `zip`, `tar` và GNU coreutils rồi chạy `bash scripts/package.sh --installer` khi đã có `build/windows` và `build/portable`. Kết quả nằm trong `release/`.
+Để tạo cả bộ cài, hai gói di động, gói nguồn `Giai-do-Tri-luc-Source.zip` và `SHA256SUMS.txt`, cài `zip`, `tar` và GNU coreutils rồi chạy `bash scripts/package.sh --installer` khi đã có `build/windows` và `build/portable`. Kết quả nằm trong `release/`.
 
 ### Kiểm thử
 
 - `make test` chạy `--self-test` với trình điều khiển SDL giả lập và thư mục dữ liệu tạm. Có thể thêm đường dẫn thư mục sau `--self-test` để lưu ảnh kiểm tra.
 - `python3 tests/phone.py` biên dịch bằng g++ và chạy máy chủ MJPEG trên địa chỉ vòng lặp. Bài thử bao gồm luồng thông thường, truyền theo khối, phản hồi lỗi, giới hạn kích thước và dừng kết nối bị treo.
 - `bash tests/webcam.sh` chạy các tình huống với thiết bị giả lập SDL3 trên Linux, gồm quyền truy cập, định dạng khung hình và ngắt kết nối.
-- `python3 tests/stream.py build/linux/Xe-dua-Thong-thai /duong/dan/nguoi-choi.jpg` phát lặp ảnh JPEG một người qua MJPEG trên máy, kiểm tra nhận diện, đếm ngược, bỏ qua phím chọn ô, ngắt và mở lại camera. Ảnh có thể chỉ chứa phần thân trên.
+- `python3 tests/stream.py build/linux/Giai-do-Tri-luc /duong/dan/nguoi-choi.jpg` phát lặp ảnh JPEG một người qua MJPEG trên máy, kiểm tra nhận diện, đếm ngược, bỏ qua phím chọn ô, ngắt và mở lại camera. Ảnh có thể chỉ chứa phần thân trên.
 - Đặt biến môi trường `STEM_POSE_TEST` thành đường dẫn ảnh một người đứng giữa khung hình khi chạy `make test`. Dùng ảnh toàn thân với khoảng trống trên đầu để bài thử tự cắt các góc nhìn ngang eo và ngực. Bài thử kiểm tra cả ba ô, lật gương và một lượt chọn đáp án từ các khung hình chỉ thấy phần thân trên.
 - Môi trường phát triển không có webcam vật lý. Trên thiết bị thực, nên thử cả ba ô, hai câu liên tiếp cùng đáp án, đứng sát vạch, ra khỏi hình rồi quay lại, tạm dừng và ngắt nguồn hình.
 
@@ -152,7 +152,7 @@ bash scripts/installer.sh
 - [glass.cpp](src/glass.cpp) chiếu ba ô kính theo phối cảnh, có bóng độc lập và chuyển động khi chọn. [silhouette.cpp](src/silhouette.cpp) dùng mặt nạ từ chính khung hình camera để vẽ viền quanh người chơi và tạo chiều sâu cho mặt sàn. Đây là lớp đồ họa phủ lên video từ camera thường, không yêu cầu cảm biến chiều sâu.
 - [webcam.cpp](src/webcam.cpp) lấy hình bằng SDL3. [phone.cpp](src/phone.cpp) đọc MJPEG trên luồng riêng. [capture.cpp](src/capture.cpp) và [tracker.cpp](src/tracker.cpp) chuyển khung mới nhất cho bộ nhận diện, hạn chế tích lũy hình cũ. [Chi tiết mô hình và mã kiểm tra SHA-256](docs/detector.md).
 - [editor.cpp](src/editor.cpp), [question_files.cpp](src/question_files.cpp) và [storage.cpp](src/storage.cpp) tách bản nháp, xử lý hộp chọn tệp qua sự kiện SDL và ghi qua tệp tạm cùng thư mục.
-- Đồ họa có sẵn trong `assets/art/`. Để vẽ lại chữ Xe đua “Thông thái” và đường chạy, cài `@resvg/resvg-js` rồi chạy `node scripts/court.cjs`. Robot ở menu được dựng bằng Blender 4.3.2 với `blender -b -t 3 -P scripts/hero.py`. Lệnh `node scripts/mascot.cjs` tạo lại biểu tượng. Game chạy trực tiếp với các tệp PNG, không yêu cầu Blender hay Node.js.
+- Đồ họa có sẵn trong `assets/art/`. Để vẽ lại chữ Giải đố “Trí lực” và đường chạy, cài `@resvg/resvg-js` rồi chạy `node scripts/court.cjs`. Robot ở menu được dựng bằng Blender 4.3.2 với `blender -b -t 3 -P scripts/hero.py`. Lệnh `node scripts/mascot.cjs` tạo lại biểu tượng. Game chạy trực tiếp với các tệp PNG, không yêu cầu Blender hay Node.js.
 
 ### Thành phần và giấy phép
 

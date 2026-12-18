@@ -77,7 +77,7 @@ int App::runTests(const fs::path& path) {
         io.AddMouseButtonEvent(0,true);frame();
         io.AddMouseButtonEvent(0,false);frame();
     };
-    check(string(SDL_GetWindowTitle(win))=="Xe đua “Thông thái”  |  PY Talents","Vietnamese window title");
+    check(string(SDL_GetWindowTitle(win))=="Giải đố “Trí lực”  |  PY Talents","Vietnamese window title");
     check(sample.size()==10 && deck==sample,"Sample");
     Detector detector;
     string error;

@@ -1,20 +1,20 @@
-XE ĐUA “THÔNG THÁI” 1.3.0  •  PY TALENTS
+GIẢI ĐỐ “TRÍ LỰC” 1.3.1  •  PY TALENTS
 Đố vui vận động cho một người chơi
 
 Đây là tên mới của STEM Move. Bản nâng cấp giữ lại bộ đề, cài đặt
-và tên webcam đã lưu. Mở game bằng tên mới trong menu Start.
+và tên webcam đã lưu. Mở game bằng tên mới trong Start > PY Talents.
 
 CÀI ĐẶT
 
-• Windows 10/11 x64 — Chạy setup.exe rồi mở Xe đua “Thông thái” từ Start.
+• Windows 10/11 x64 — Chạy setup.exe rồi mở Giải đố “Trí lực” từ Start.
   Bộ cài dành cho tài khoản hiện tại, chưa có chữ ký số. Nếu máy thiếu
   Microsoft Visual C++ x64, dùng liên kết trên màn hình cuối của bộ cài
   để tải và cài vc_redist.x64.exe, sau đó mở lại trò chơi.
   Tải từ Microsoft tại https://aka.ms/vs/17/release/vc_redist.x64.exe
-• Windows bản ZIP — Giải nén toàn bộ rồi mở Xe-dua-Thong-thai.exe.
+• Windows bản ZIP — Giải nén toàn bộ rồi mở Giai-do-Tri-luc.exe.
 • Linux x86-64 — Giải nén gói .tar.gz. Trong thư mục vừa giải nén,
-  chạy ./Xe-dua-Thong-thai. Cần glibc 2.34 trở lên và libstdc++.so.6.
-  Nếu thiếu quyền chạy, dùng chmod +x Xe-dua-Thong-thai.
+  chạy ./Giai-do-Tri-luc. Cần glibc 2.34 trở lên và libstdc++.so.6.
+  Nếu thiếu quyền chạy, dùng chmod +x Giai-do-Tri-luc.
 
 Giữ nguyên thư mục assets và các thư viện bên cạnh tệp chạy.
 

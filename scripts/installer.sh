@@ -6,7 +6,7 @@ export LC_ALL=C
 shopt -s nullglob nocaseglob
 mkdir -p release
 libs=(build/windows/*.dll)
-for file in build/windows/{Xe-dua-Thong-thai.exe,SDL3.dll,onnxruntime.dll} scripts/move.ico HUONG-DAN.txt; do
+for file in build/windows/{Giai-do-Tri-luc.exe,SDL3.dll,onnxruntime.dll} scripts/move.ico HUONG-DAN.txt; do
     [[ -s "$file" ]] || { echo "Missing $file" >&2; exit 1; }
 done
 
