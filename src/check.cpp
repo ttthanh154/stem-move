@@ -59,6 +59,42 @@ int App::runTests(const fs::path& path) {
         if(!pass)throw std::runtime_error(msg);
         ++checks;
     };
+    auto matches=[](const Question& shown,const Question& original) {
+        return shown.text==original.text && shown.key>=0 && shown.key<3 &&
+               shown.answers[shown.key]==original.answers[original.key] &&
+               std::is_permutation(shown.answers.begin(),shown.answers.end(),original.answers.begin());
+    };
+    {
+        PlayerLock lock;
+        PlayerSample a{.48f,.26f,.42f,.83f,{60,70,85,54,70,89}};
+        PlayerSample behind{.81f,.41f,.24f,.99f,{192,184,156,196,189,157}};
+        check(lock.cost(a,1)<lock.cost(behind,1),"Prefer the nearer player over confidence alone");
+        auto feed=[&](const PlayerSample* p,Uint64 ms){return lock.update(p,SDL_MS_TO_NS(ms));};
+        check(feed(&a,10)==Tracking::Acquiring && feed(&a,90)==Tracking::Acquiring &&
+              feed(&a,180)==Tracking::Locked,"Require a stable player");
+        check(feed(&behind,250)==Tracking::Lost,"A spectator cannot take over");
+        auto impostor=behind;
+        impostor.x=a.x;impostor.y=a.y;impostor.radius=a.radius;
+        check(feed(&impostor,310)==Tracking::Lost,"Different shirt in the same spot");
+        auto jump=a;jump.x=.92f;
+        check(feed(&jump,390)==Tracking::Lost,"No jump to a distant lookalike");
+        auto taller=a;
+        taller.y-=.095f;
+        taller.radius*=1.35f;
+        check(feed(&taller,500)==Tracking::Lost,"Same outfit but taller in the same lane");
+        check(feed(&a,520)==Tracking::Locked,"Same player returns");
+        for(int i=1;i<=6;++i) {
+            a.x+=.05f;
+            check(feed(&a,520+i*67)==Tracking::Locked,"Follow lateral steps");
+        }
+        check(feed(nullptr,1540)==Tracking::Lost && feed(&behind,3680)==Tracking::Reselect &&
+              feed(&a,3800)==Tracking::Reselect,"Never unlock onto a bystander on timeout");
+        lock.select(.81f,.51f);
+        check(lock.cost(jump,1)>=PlayerLock::reject && lock.cost(behind,1)<PlayerLock::reject,
+              "Explicit target limits acquisition");
+        check(feed(&behind,4000)==Tracking::Acquiring && feed(&behind,4090)==Tracking::Acquiring &&
+              feed(&behind,4170)==Tracking::Locked,"Deliberate player change");
+    }
     check(options.shuffle,"Shuffle by default");
     {
         Deck bank;
@@ -79,7 +115,7 @@ int App::runTests(const fs::path& path) {
             game.next({});
             for(int j=0;j<15;j++) {
                 int id=game.source.at(j);
-                check(!seen.at(id) && game.q()==bank.at(id),"Unique cycle and matching answers");
+                check(!seen.at(id) && matches(game.q(),bank.at(id)),"Unique cycle and matching answers");
                 check(std::find(history.previous.begin(),history.previous.end(),id)==history.previous.end(),"Avoid adjacent repeat");
                 seen[id]=true;
                 if(++total%137==0) seen.fill(false);
@@ -138,7 +174,7 @@ int App::runTests(const fs::path& path) {
         // waist or chest must work in all three lanes, even in mirror mode.
         int cols=0,rows=0;
         std::vector<unsigned char> pixels;
-        auto position=[&](int lane,float bottom=1.f){
+        auto position=[&](float lane,float bottom=1.f){
             int top=bottom<1?int(h*.128f):0;
             rows=int(h*bottom)-top;
             cols=(rows*16+4)/9;
@@ -164,7 +200,10 @@ int App::runTests(const fs::path& path) {
             panel=Panel::Preview;preview=online=true;demo=false;
             for(int lane=0;lane<3;lane++){
                 position(lane,bottom);
+                detector.select(.19f+.31f*lane,.42f);
                 auto d=read();
+                check(!d.found() && d.tracking==Tracking::Acquiring,"No instant selection");
+                for(int i=0;i<6 && !d.found();i++)d=read();
                 std::cout<<"Frame "<<bottom<<" lane "<<letters[lane]<<" confidence="<<d.confidence
                          <<" x="<<d.x<<" outline="<<bool(d.silhouette)<<std::endl;
                 check(playerLane(d)==lane,"Player centre in the expected lane");
@@ -177,14 +216,49 @@ int App::runTests(const fs::path& path) {
                 check(person.mirrored && playerLane(person)==2-lane,"Mirror the player once");
                 if(bottom==1)snap("mirror"+std::to_string(lane));
             }
+            position(0,bottom);
+            check(read().tracking==Tracking::Lost,"A sudden jump from C to A is not the player");
             std::fill(pixels.begin(),pixels.end(),0);
             check(!read().found(),"Tracking must not replay a missing person");
         }
+        // A distant, narrow player with subdued contrast should still be
+        // acquired in all lanes. Allow one search cycle and acquisition time.
+        cols=640;rows=360;
+        pixels.resize(cols*rows*3);
+        for(int lane:{1,0,2}) {
+            const float centre=cols*(.18f+.32f*lane), zoom=.61f;
+            for(int y=0;y<rows;y++) for(int x=0;x<cols;x++) {
+                int u=std::clamp(int(w/2+(x-centre)*h/rows/(zoom*.67f)),0,w-1);
+                int v=std::clamp(int((float(y)/rows-.16f)*h/zoom+.16f*h),0,h-1);
+                for(int c=0;c<3;c++) {
+                    int channel=data.get()[(v*w+u)*3+c];
+                    pixels[(y*cols+x)*3+c]=int(220+(channel-220)*.45f);
+                }
+            }
+            detector.select(centre/cols,.32f);
+            for(int i=0;i<10;i++) {
+                auto fresh=read();
+                if(i<6 && !fresh.found())continue;
+                check(playerLane(fresh)==lane,"Track a narrow player across lanes");
+                person={};observe(fresh,true);
+                check(playerLane(person)==2-lane,"Close view uses original camera coordinates");
+            }
+        }
+        std::fill(pixels.begin(),pixels.end(),0);
+        check(!read().found(),"A close view cannot retain a vanished player");
         // Use fresh inferences throughout a waist-up round, including the
         // initial countdown. A quick pass through B must not select it.
         panel=Panel::Play;preview=false;options.mirror=false;person={};
         game.begin(deck,options);
+        detector.select(.19f,.45f);
         for(int lane:{0,1,2}){
+            // Walk across each divider instead of teleporting a third
+            // of the screen in one camera frame.
+            if(lane)for(int step=1;step<5;++step) {
+                position(lane-1+.2f*step,.55f);
+                observe(read(),false);
+                game.update(.067f,person,true);
+            }
             position(lane,.55f);
             int frames=lane==0?68:lane==1?5:40;
             for(int i=0;i<frames;i++) {
@@ -196,6 +270,11 @@ int App::runTests(const fs::path& path) {
             if(lane==1)check(game.zone==1 && game.progress<.2f,"Moving through the centre");
         }
         check(game.phase==Phase::Reveal && game.choice==2,"Waist-up answer after crossing B");
+        game.next(players[0]);
+        Detection missing;missing.tracking=Tracking::Lost;
+        float originalTime=game.remaining;
+        for(int i=0;i<12;i++)game.update(.067f,missing,true);
+        check(game.remaining==originalTime && !game.armed && game.choice<0,"Lost lock freezes the timer and cancels holds");
         // The first question starts from the neighbouring lane. Only camera
         // detections feed the hold timer; no manual override of game.armed.
         panel=Panel::Play;preview=false;options.mirror=false;

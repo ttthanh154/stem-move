@@ -64,8 +64,13 @@ void App::showFrame(const unsigned char* bytes,int w,int h) {
     }
     frameStamp=SDL_GetTicksNS();
 }
+void App::choosePlayer(float x,float y) {
+    tracker.select(x,y);
+    person={};person.tracking=Tracking::Acquiring;
+    game.cancelHold();
+}
 void App::observe(const Detection& incoming,bool mirrored) {
-    if(!incoming.found()) {person={};return;}
+    if(!incoming.found()) {person={};person.tracking=incoming.tracking;return;}
     auto p=incoming;
     p.mirrored=mirrored;
     if(mirrored)p.x=1-p.x;

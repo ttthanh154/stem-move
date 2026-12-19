@@ -66,7 +66,16 @@ void Quiz::begin(const Deck& deck, const Options& o, const DrawHistory& history)
         }
         source.resize(n);
         order.reserve(n);
-        for(int i:source) order.push_back(deck[i]);
+        // Each question gets an independent permutation for this round.
+        // Keep the source deck and its answer key intact for editing/export.
+        for(int i:source) {
+            const auto& original=deck[i];
+            auto& question=order.emplace_back(original);
+            std::array<int,3> slots{0,1,2};
+            std::shuffle(slots.begin(),slots.end(),rng);
+            for(int j=0;j<3;++j) question.answers[slots[j]]=original.answers[j];
+            question.key=slots[original.key];
+        }
     } else order.assign(deck.begin(),deck.begin()+n);
     seconds=o.seconds;hold=o.hold;remaining=float(seconds);
 }
@@ -125,7 +134,9 @@ void Quiz::update(float dt,const Detection& person,bool fresh) {
         }
         return;
     }
-    if(phase==Phase::Question) {
+    // Keep processing missed observations to clear partial holds, but
+    // freeze the question timer until the locked player returns.
+    if(phase==Phase::Question && (person.tracking==Tracking::Idle || person.tracking==Tracking::Locked)) {
         remaining=std::max(0.f,remaining-dt);
         if(remaining<=0) {settle(-1);return;}
     }

@@ -1,16 +1,26 @@
 # Theo dõi người chơi trên CPU
 
-`Detector` xử lý các khung hình RGB24 trong RAM và trả về tọa độ chuẩn hóa trước khi lật gương. Trò chơi dành cho một người trong khung hình. ONNX Runtime tắt telemetry. Game không lưu ảnh hay gửi ảnh ra ngoài.
+`Detector` xử lý các khung hình RGB24 trong RAM và trả về tọa độ chuẩn hóa trước khi lật gương. Mỗi lượt dành cho một người chơi. ONNX Runtime tắt telemetry. Game không lưu ảnh hay gửi ảnh ra ngoài.
+
+## Khóa học viên trong một phiên camera
+
+Game khóa tự động sau ít nhất ba quan sát ổn định trong tối thiểu 150 mili giây ở giữa hình. Giáo viên có thể bấm vào phần thân trên của học viên trong hình xem thử. Tọa độ chuột được chuyển về ảnh camera gốc, bao gồm phần đệm và chế độ gương. Việc chọn lại hủy các kết quả còn chờ từ lần khóa trước.
+
+Khi có nhiều người, game so sánh vị trí, kích thước ước lượng và hai mẫu màu trên áo. Các mẫu chỉ tồn tại trong RAM của phiên camera. Game không ghi khuôn mặt hay lưu hồ sơ nhận dạng. Nếu bị che hoặc có hai ứng viên tương đương, game bỏ qua quan sát. Khi mất dấu liên tục 2,5 giây, cần chọn lại bằng phím **R** hoặc bấm vào người chơi trên màn xem thử. Tắt camera, tạm dừng hay đổi thiết bị sẽ kết thúc phiên khóa.
+
+Nên đặt camera ngang tầm học viên. Tránh để người khác đứng sát ngay sau lưng hoặc đi cắt ngang, nhất là khi mặc đồng phục giống nhau. Khóa dựa trên tín hiệu hình ảnh có thể nhầm nếu nhiều người che nhau ở cùng vị trí.
 
 ## Tọa độ chọn ô
 
-MediaPipe Person Detector tìm người với độ tin cậy từ 0,60. Khi có nhiều ứng viên, trò chơi ưu tiên vị trí gần người vừa nhận diện. Nếu trong 350 mili giây không nhận ra người hoặc độ phân giải thay đổi, game bỏ vị trí cũ và tìm lại trên toàn khung hình.
+MediaPipe Person Detector tìm người với độ tin cậy từ 0,60. Nếu quá 350 mili giây chưa có tọa độ mới, game bỏ vùng cắt cũ nhưng giữ khóa học viên.
+
+Game đo độ tương phản trên một mẫu nhỏ của ảnh. Khi nền và áo gần màu nhau, bước thu phóng điều chỉnh độ tương phản đầu vào của mô hình và giữ nguyên hình xem trước. Nếu mất dấu trên toàn khung ngang, mỗi ảnh mới thử thêm tối đa một vùng gần hơn, tại hai mức phóng đại quanh vị trí dự kiến hoặc ở các ô khác. Ở vùng phóng to, game yêu cầu độ tin cậy từ 0,70 và loại tâm quá sát biên vùng cắt. Khi đã thấy người, vùng cắt có thể bám theo vị trí mới. Nếu mất dấu trong vùng đó, game kiểm tra lại toàn ảnh ngay. Game luôn đọc điểm ảnh của khung mới và đổi tọa độ về ảnh gốc trước khi chọn ô hay vẽ viền.
 
 Mô hình trả về hai tâm ước lượng, một ở vùng hông và một ở phần thân trên. Game tăng trọng số của phần thân trên khi vùng hông tiến tới hoặc vượt mép dưới hình. Tọa độ ngang được lấy trước khi cắt khung bao theo biên ảnh để người chơi ở sát mép vẫn chọn đúng ô. Việc chọn đáp án chỉ dùng tọa độ ngang của người và độ tin cậy. Trò chơi không kiểm tra tư thế, chiều cao, chân hay vị trí trên sàn.
 
 ## Hiệu ứng viền sáng
 
-Sau khi nhận ra người, game dùng vùng xử lý hình vuông nới thêm 25% theo bán kính cơ thể. Phần ngoài khung hình được đệm đen để giữ nguyên tỉ lệ. Trò chơi chỉ yêu cầu đầu ra độ tin cậy và mặt nạ của mô hình thứ hai. Khi độ tin cậy đạt 0,50, `Detection::silhouette` chứa mặt nạ 256 × 256 với độ đục từ 0 đến 255. Vùng mặt nạ và khung hình dùng chung tọa độ để viền bám theo ảnh gốc.
+Sau khi nhận ra người, game dùng vùng xử lý nới thêm 25% theo bán kính cơ thể. Phần ngoài khung hình được đệm đen trước khi đưa vào mô hình. Trò chơi chỉ yêu cầu đầu ra độ tin cậy và mặt nạ của mô hình thứ hai. Khi độ tin cậy đạt 0,50, `Detection::silhouette` chứa mặt nạ 256 × 256 với độ đục từ 0 đến 255. Vùng mặt nạ và khung hình dùng chung tọa độ để viền bám theo ảnh gốc.
 
 Nếu thiếu mô hình tạo viền hoặc không có mặt nạ phù hợp, nhận diện người và đồng hồ chọn đáp án vẫn hoạt động. Mô hình nhận diện người và thư viện ONNX Runtime luôn cần thiết khi chơi bằng camera.
 

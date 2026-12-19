@@ -1,6 +1,14 @@
-# Giải đố “Trí lực” 1.3.2 · PY Talents
+# Giải đố “Trí lực” 1.3.6 · PY Talents
 
-**Bản 1.3.2** ghi nhớ câu đã hiện giữa các lượt chơi. Vào **Cài đặt → Trò chơi → Trộn câu hỏi** để bật. Game bật trộn khi cài mới và giữ lựa chọn cũ khi nâng cấp. Mỗi vòng dùng hết các câu trong đề trước khi trộn lại. Ví dụ, với bộ 137 câu và 15 câu mỗi lượt, 9 lượt trọn vẹn đầu tiên có 135 câu khác nhau. Lượt thứ 10 bắt đầu bằng 2 câu còn lại. Lịch sử đề mẫu và đề riêng được lưu tách biệt. Tắt trộn để chơi theo thứ tự đã soạn.
+**Bản 1.3.6** dùng nền bán trong suốt cho menu, cài đặt và bộ câu hỏi. Mục đang chọn được đánh dấu bằng màu xanh chanh.
+
+**Bản 1.3.5** cho phép khóa người chơi ở ô B hoặc bấm vào thân người trên hình camera. Game theo dõi vị trí của người đã chọn khi di chuyển giữa các ô.
+
+**Bản 1.3.4** cải thiện nhận diện người có dáng mảnh và người đứng xa camera. Khi mất dấu, game thử nhìn gần từng ô. Logo PY Talents giữ màu gốc trên cả nền sáng lẫn nền tối.
+
+**Bản 1.3.3** xáo ngẫu nhiên ba phương án của từng câu khi bật **Trộn câu và đáp án**. Đáp án đúng đi theo nội dung. Bộ đề lưu và xuất vẫn giữ thứ tự gốc.
+
+**Bản 1.3.2** ghi nhớ câu đã hiện giữa các lượt chơi. Vào **Cài đặt → Trò chơi → Trộn câu và đáp án** để bật. Game bật trộn khi cài mới và giữ lựa chọn cũ khi nâng cấp. Mỗi vòng dùng hết các câu trong đề trước khi trộn lại. Ví dụ, với bộ 137 câu và 15 câu mỗi lượt, 9 lượt trọn vẹn đầu tiên có 135 câu khác nhau. Lượt thứ 10 bắt đầu bằng 2 câu còn lại. Lịch sử đề mẫu và đề riêng được lưu tách biệt. Tắt trộn để chơi theo thứ tự đã soạn.
 
 Giải đố “Trí lực” là tên mới của **STEM Move**. Đây là trò chơi đố vui vận động bằng tiếng Việt cho một người trên Windows và Linux x64. **Đọc câu hỏi, di chuyển sang ô A, B hoặc C rồi giữ vị trí để chọn.**
 
@@ -8,7 +16,7 @@ Từ phiên bản **1.2.2**, camera chỉ cần nhận ra người chơi. Game d
 
 Ứng dụng viết bằng C++20, chạy nhận diện trên CPU và có chế độ chơi thử riêng khi chưa có camera. Xem [hướng dẫn cho người chơi và giáo viên](HUONG-DAN.txt) và [10 câu STEM mẫu](assets/stem.json).
 
-[**Các bản phát hành trên GitHub**](https://github.com/ttthanh154/stem-move/releases) · [Video giao diện bản 1.2.0](https://github.com/ttthanh154/stem-move/releases/download/v1.2.0/STEM-Move-1.2.0-HUD.mp4)
+[**Tải bộ cài Windows 1.3.6**](https://github.com/ttthanh154/stem-move/releases/download/v1.3.6/setup.exe) · [**Các bản phát hành trên GitHub**](https://github.com/ttthanh154/stem-move/releases) · [Video giao diện bản 1.2.0](https://github.com/ttthanh154/stem-move/releases/download/v1.2.0/STEM-Move-1.2.0-HUD.mp4)
 
 ![Menu chính Giải đố “Trí lực” với robot PY Talents](docs/Menu.png)
 
@@ -18,7 +26,7 @@ Từ phiên bản **1.2.2**, camera chỉ cần nhận ra người chơi. Game d
 
 1. Chọn nơi có sàn phẳng, khô, đủ chỗ bước sang hai bên. Dọn ghế và dây điện khỏi lối đi. Chơi từng người một, bước ngang vừa sức, không cần nhảy.
 2. Cố định camera theo chiều ngang, hướng thẳng vào người chơi. Chiếu sáng từ phía trước. Vào **Cài đặt → Camera**, chọn nguồn rồi bấm **Xem thử**. Nếu hình di chuyển ngược hướng mong muốn, đổi **Lật gương**.
-3. Để camera thấy rõ phần thân trên. Thử di chuyển qua ba ô A, B, C. Nếu không tới được hai ô bên, hãy lùi ra xa một chút hoặc điều chỉnh góc máy.
+3. Đứng yên ở giữa ô **B** cho đến khi có thông báo đã khóa. Nếu học viên đứng lệch, bấm vào thân người trên màn xem thử. Thử di chuyển qua ba ô A, B, C. Nếu không tới được hai ô bên, hãy lùi ra xa một chút hoặc điều chỉnh góc máy.
 4. Vào giữa một ô rồi chọn **Chơi ngay** hoặc nhấn **Enter**. Từ menu chính, **Chơi ngay** dùng nguồn camera đã chọn. Giữ vị trí khoảng một giây để bắt đầu đếm ngược rồi chờ câu hỏi hiện ra.
 
 ### Chọn đáp án
@@ -37,10 +45,10 @@ Mỗi câu đúng cộng 100 điểm. Sai hoặc hết giờ được 0 điểm.
 
 | Dấu hiệu | Cách xử lý |
 | --- | --- |
-| Chưa đếm ngược hoặc đếm lại | Điều chỉnh ánh sáng, để camera thấy rõ phần thân trên và giữ vị trí ở giữa một ô. |
+| Chưa đếm ngược hoặc đếm lại | Điều chỉnh ánh sáng, để camera thấy rõ phần thân trên và giữ vị trí ở giữa ô B. |
 | Đã di chuyển mà ô chưa được chọn | Mỗi câu cần một lần đổi ô sau khi câu hỏi xuất hiện. Hãy đưa tâm người qua hẳn vạch chia. |
 | Tiến độ giữ vị trí trở về đầu | Tránh ở sát vạch chia. Game bỏ qua rung nhẹ và chỉ bắt đầu đếm lại khi đổi ô hoặc vị trí không rõ quá lâu. |
-| Camera mất dấu kéo dài hoặc hình bị đứng | Chờ camera nhận lại người rồi di chuyển sang ô khác để chọn lại. Nếu hình vẫn chạy nhưng mất dấu người, đồng hồ câu hỏi vẫn đếm. |
+| Camera mất dấu kéo dài hoặc hình bị đứng | Chờ camera nhận lại người rồi di chuyển sang ô khác để chọn lại. Khi mất dấu, đồng hồ câu hỏi tạm dừng. Sau 2,5 giây, bấm vào người chơi hoặc nhấn **R** để khóa lại ở ô B. |
 
 **Esc** hoặc **phím cách** tạm dừng và tiếp tục. Game ngắt camera khi tạm dừng. Khi tiếp tục, chờ nhận diện lại rồi di chuyển sang ô khác. **F11** bật hoặc tắt toàn màn hình. Ở màn kết quả, **Enter** chơi lại và **Esc** về menu chính.
 
@@ -72,7 +80,7 @@ Mở **Cài đặt → Trò chơi**. Chọn **Xong** để trở về menu chín
 | Thời gian mỗi câu | 5–120 giây. Mặc định 15 giây. |
 | Số câu mỗi lượt | Từ 1 đến số câu trong bộ đang chọn. |
 | Giữ vị trí để chọn | 1, 2 hoặc 3 giây. Mặc định 2 giây. |
-| Trộn câu hỏi | Trộn toàn bộ đề trước khi lấy số câu đã chọn. Nếu tắt, game lấy các câu đầu theo thứ tự. |
+| Trộn câu và đáp án | Ưu tiên các câu chưa gặp và trộn riêng ba phương án của mỗi câu. Khi tắt, game giữ thứ tự trong bộ đề. |
 | Âm thanh | Bật hoặc tắt hiệu ứng khi chọn, đếm ngược và chấm điểm. |
 
 ### Soạn và chia sẻ bộ đề
@@ -138,7 +146,7 @@ bash scripts/installer.sh
 - `python3 tests/phone.py` biên dịch bằng g++ và chạy máy chủ MJPEG trên địa chỉ vòng lặp. Bài thử bao gồm luồng thông thường, truyền theo khối, phản hồi lỗi, giới hạn kích thước và dừng kết nối bị treo.
 - `bash tests/webcam.sh` chạy các tình huống với thiết bị giả lập SDL3 trên Linux, gồm quyền truy cập, định dạng khung hình và ngắt kết nối.
 - `python3 tests/stream.py build/linux/Giai-do-Tri-luc /duong/dan/nguoi-choi.jpg` phát lặp ảnh JPEG một người qua MJPEG trên máy, kiểm tra nhận diện, đếm ngược, bỏ qua phím chọn ô, ngắt và mở lại camera. Ảnh có thể chỉ chứa phần thân trên.
-- Đặt biến môi trường `STEM_POSE_TEST` thành đường dẫn ảnh một người đứng giữa khung hình khi chạy `make test`. Dùng ảnh toàn thân với khoảng trống trên đầu để bài thử tự cắt các góc nhìn ngang eo và ngực. Bài thử kiểm tra cả ba ô, lật gương và một lượt chọn đáp án từ các khung hình chỉ thấy phần thân trên.
+- Đặt biến môi trường `STEM_POSE_TEST` thành đường dẫn ảnh một người đứng giữa khung hình khi chạy `make test`. Dùng ảnh toàn thân với khoảng trống trên đầu để bài thử tự cắt các góc nhìn ngang eo và ngực. Bài thử kiểm tra cả ba ô, lật gương, người dáng hẹp đứng xa trên nền ít tương phản và một lượt chọn đáp án từ các khung hình chỉ thấy phần thân trên.
 - Môi trường phát triển không có webcam vật lý. Trên thiết bị thực, nên thử cả ba ô, hai câu liên tiếp cùng đáp án, đứng sát vạch, ra khỏi hình rồi quay lại, tạm dừng và ngắt nguồn hình.
 
 ### Theo dõi vị trí người chơi

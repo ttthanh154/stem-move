@@ -16,13 +16,7 @@ SDL_Texture* App::tex(const string& name) {
     SDL_free(file);
     if(!rgba) throw std::runtime_error("Lỗi hình ảnh "+name);
     auto surface=SDL_CreateSurfaceFrom(w,h,SDL_PIXELFORMAT_RGBA32,rgba,w*4);
-    if(name=="mascot" && surface) {
-        // Downsample a copy for the OS window icon.
-        if(auto icon=SDL_ScaleSurface(surface,96,96,SDL_SCALEMODE_LINEAR)) {
-            SDL_SetWindowIcon(win,icon);
-            SDL_DestroySurface(icon);
-        }
-    }
+    if(name=="appIcon" && surface) SDL_SetWindowIcon(win,surface);
     auto t=SDL_CreateTextureFromSurface(renderer,surface);
     SDL_DestroySurface(surface);
     stbi_image_free(rgba);

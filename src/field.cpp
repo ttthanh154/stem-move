@@ -120,6 +120,14 @@ void App::playfield() {
     const float left=(1600-width)*.5f,top=(900-h)*.5f;
     const bool prep=preview || resuming || game.phase==Phase::Align || game.phase==Phase::Countdown;
     const bool reveal=!prep && game.phase==Phase::Reveal;
+    if(!demo && cameraTexture && (prep || person.tracking==Tracking::Reselect) &&
+       mx>=left && mx<left+width && my>=std::max(155.f,top) && my<std::min(742.f,top+h)) {
+        hovered=true;
+        if(clicked) {
+            float x=(mx-left)/width;
+            choosePlayer(options.mirror?1-x:x,(my-top)/h);
+        }
+    }
     int here=preview || resuming || reveal || demo ? playerLane(person) : game.trackedLane;
     if(game.zone<0 || prep || reveal) bubbleLane=-1;
     if(!cameraTexture || left>.1f || top>.1f)backdrop();
@@ -203,6 +211,8 @@ void App::playfield() {
 
 void App::hud(float left,float width){
     using namespace glass;
+    bool lost=person.tracking==Tracking::Lost || person.tracking==Tracking::Reselect;
+    bool reselect=person.tracking==Tracking::Reselect;
     bool ready=(!preview && !resuming && game.trackedLane>=0) || playerLane(person)>=0;
     bool wait=!demo && !cameraTexture;
     bool prep=preview || resuming || game.phase==Phase::Align || game.phase==Phase::Countdown;
@@ -211,14 +221,17 @@ void App::hud(float left,float width){
     // The camera is still visible behind the glass as it floats into place.
     float y=-45.f*(1-out(sceneAge/.32f));
     if(!prep && !reveal)y-=24*(1-out(game.time/.29f));
-    pic("brandLight",32,26,201,42);
+    brand(42,23,194);
     if(prep){
         string title=preview?"Xem thử camera":resuming?"Tiếp tục lượt chơi":
-            game.phase==Phase::Countdown?"Chuẩn bị!":ready?"Đã vào vị trí":"Vào giữa một ô";
+            game.phase==Phase::Countdown?"Chuẩn bị!":ready?"Đã vào vị trí":"Vào ô B để khóa người chơi";
         glass::panel(*this,Header,800,87+y,940,108);
         text(wait?"Đang kết nối camera…":title,800,65+y,37,white,.5f,true,true);
         string tip=demo?"Dùng A, W, D hoặc các phím mũi tên để chọn ô.":
-                   !ready?advice(person):
+                   reselect?"Bấm vào người chơi hoặc nhấn R để khóa lại.":
+                   lost?"Trở lại vị trí cũ để tiếp tục.":
+                   !ready?"Đứng yên ở ô B hoặc bấm vào người cần khóa.":
+                   person.tracking==Tracking::Locked?"Đã khóa người chơi   ·   Bấm vào người khác để đổi.":
                    preview?"Thử di chuyển qua các ô A, B và C.":
                    "Giữ vị trí đến khi câu hỏi hiện ra.";
         text(tip,800,108+y,27,rgb(0xe1f9ff),.5f,false,true);
@@ -240,7 +253,7 @@ void App::hud(float left,float width){
         if(wait || (!person.found() && !gap)){
             glass::panel(*this,Notice,800,431,544,69);
             icon(Icon::Video,578,431,33,aqua);
-            text(wait?"Đang chờ hình ảnh":"Chưa tìm thấy người chơi",829,431,26);
+            text(wait?"Đang chờ hình ảnh":reselect?"Chọn lại người chơi":lost?"Đang tìm lại người chơi":"Đang khóa người chơi…",829,431,26);
         }
     } else {
         icon(Icon::Trophy,50,99,29,aqua);
@@ -270,6 +283,10 @@ void App::hud(float left,float width){
             glass::panel(*this,Notice,800,235,513,71);
             text(game.correct()?"Chính xác!    +100 điểm":"Đáp án đúng là "+string(letters[game.q().key]),800,235,34);
         }
+    } else if(!prep && (lost || person.tracking==Tracking::Acquiring)) {
+        glass::panel(*this,Notice,800,236,694,73);
+        text(reselect?"Bấm vào người chơi hoặc nhấn R để khóa lại":
+             lost?"Đang tìm lại người chơi…":"Đứng yên ở ô B để khóa người chơi",800,236,26);
     } else if(!prep && game.zone>=0) {
         callout(*this,left,width,game.zone,false);
     } else if(!prep) {

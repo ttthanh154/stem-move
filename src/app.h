@@ -125,6 +125,7 @@ struct App {
     void refresh();
     void connect(bool testOnly=false,bool simulate=false,bool resume=false);
     void disconnect();
+    void choosePlayer(float x=-1,float y=-1);
     void failure(string);
     void pause();
     void resume();

@@ -31,10 +31,10 @@ void App::splash(){
     };
     float turn=.065f*clock;
     bend(315,-2.41f,4.82f,rgb(0x090c3b,85),117);
-    bend(310,-2.32f+.09f*beat,4.32f,lime,77);
+    bend(310,-2.32f+.09f*beat,4.32f,opacity(lime,222),56);
     bend(357,turn-2.6f,3.72f,white,2);
     bend(262,turn+.92f,4.83f,rgb(0xffffff,156),2);
-    for(int i=0;i<9;++i)bend(310,2.08f+.073f*i+.09f*beat,.027f,white,76);
+    for(int i=0;i<9;++i)bend(310,2.08f+.073f*i+.09f*beat,.027f,white,55);
     for(int i=0;i<12;++i){
         float t=std::fmod(.52f*clock+.618f*i,1.f);
         float x=679+t*1120,y=632+(i%6-3)*93-t*462;
@@ -61,7 +61,7 @@ void App::splash(){
     float jumpY=-13*jump;
     pic("hero",cx-378+driftX,10+jumpY+driftY,756,756,white,.034f*beat+.0015f*driftX,cx,cy);
     // The original wordmark's slope is repeated in the controls and ribbons.
-    brand(117,46,235);
+    pic("brandLight",108,46,240,50);
     text("ĐỐ VUI VẬN ĐỘNG",415,73,23,hint,0);
     if(roundButton(options.audio?Icon::Volume:Icon::Mute,1417,66)){
         options.audio=!options.audio;save();sound(Sound::Select);
@@ -80,16 +80,14 @@ void App::splash(){
     };
     float offset=glow[0]*6;
     bool start=over(0,96,522,524,104);
-    slab(96,529,524,101,19,rgb(0x95ca16));
-    slab(96,525-offset,524,101,19,lime);
-    icon(Icon::Next,169,575-offset,41,ink);
-    text("Chơi ngay",221,575-offset,46,ink,0);
-    for(int i=0;i<3;i++){
-        float x=504+i*24+8*glow[0],y=575-offset;
-        ImU32 col=opacity(ink,62+i*80);
-        dl->PathLineTo(pos(x,y-16));dl->PathLineTo(pos(x+13,y));dl->PathLineTo(pos(x,y+16));
-        dl->PathStroke(col,0,5*scale);
-    }
+    // Keep the court visible through the control and lift only its foreground.
+    float y=525-offset;
+    slab(96,y,524,101,19,rgb(0xbad8ff,int(20+20*glow[0])),
+         opacity(lime,int(96+99*glow[0])),1.7f);
+    slab(96,y,27,101,19,lime);
+    icon(Icon::Next,169,y+50,41,lime);
+    text("Chơi ngay",221,y+50,46,white,0);
+    icon(Icon::Arrow,544+glow[0]*9,y+50,30,lime);
     if(start){activate(0);return;}
     for(int i=1;i<3;i++){
         float x=i==1?108:381,w=i==1?250:217;
@@ -100,7 +98,7 @@ void App::splash(){
         text(i==1?"Cài đặt":"Thoát",x+70,y,33,col,0);
         if(chosen){activate(i);return;}
     }
-    line(355,669,355,706,rgb(0x3e4964),2);
+    line(355,669,355,706,rgb(0xffffff,65),1.5f);
     bool trial=over(3,94,782,456,78);
     ImU32 c=menuIndex==3?lime:hint;
     icon(Icon::Keys,125,818,32,c);

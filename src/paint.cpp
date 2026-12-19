@@ -82,10 +82,10 @@ void App::dial(float x,float y,float r,float part,ImU32 c,float thickness){
 }
 bool App::button(const string& title,float x,float y,float w,float h,bool primary,std::optional<Icon> symbol,bool enabled) {
     bool focus=enabled && hit(x,y,w,h);
-    ImU32 fg=!enabled?rgb(0x798196):primary?ink:white;
-    ImU32 bg=!enabled?rgb(0x202634):primary?(focus?rgb(0xe4ff80):lime):focus?rgb(0x343f58):rgb(0x232c3f);
+    ImU32 fg=!enabled?rgb(0x798196):primary?lime:white;
+    ImU32 bg=!enabled?rgb(0xffffff,9):primary?rgb(0xbad8ff,focus?64:39):rgb(0xe3eeff,focus?47:20);
     float lift=focus?2:0;
-    rect(x,y-lift,w,h,bg,11,primary?0:focus?rgb(0x8b98b6):rgb(0x364158),1.5f);
+    rect(x,y-lift,w,h,bg,11,primary?opacity(lime,focus?255:175):rgb(0xe2efff,focus?140:45),1.5f);
     float size=std::min(29.f,h*.49f),len=0,space=symbol?size*1.26f:0;
     do{
         len=heavy->CalcTextSizeA(std::round(size*scale),FLT_MAX,0,title.c_str()).x/scale;
@@ -98,7 +98,7 @@ bool App::button(const string& title,float x,float y,float w,float h,bool primar
 }
 bool App::roundButton(Icon type,float x,float y) {
     bool over=hit(x-29,y-29,58,58);
-    circle(x,y,27,over?lime:rgb(0x111725,219),over?0:rgb(0xffffff,67),1.5f);
+    circle(x,y,27,over?lime:rgb(0x081028,128),over?0:rgb(0xffffff,67),1.5f);
     icon(type,x,y,25,over?ink:white);
     return over && clicked;
 }
@@ -184,9 +184,9 @@ void App::brand(float x,float y,float width) {
 }
 
 void App::modal(float x,float y,float w,float h,const string& title) {
-    for(int i=4;i>=1;--i)
-        rect(x-4*i,y+2*i,w+8*i,h+6*i,rgb(0x010409,22),24+4*i);
-    rect(x,y,w,h,rgb(0x111725),22,rgb(0x35415c),1.6f);
+    // A single tint preserves the venue lights behind the menu.
+    rect(x,y,w,h,rgb(0x070e21,151),22,rgb(0xe5f2ff,75),1.5f);
+    line(x+23,y+1,x+w-23,y+1,rgb(0xffffff,45),1);
     marker(x+46,y+55,29,lime);
     text(title,x+96,y+55,41,white,0);
     if(w>=1072)pic("brandLight",x+w-310,y+36,181,181*313.f/1496.f,rgb(0xffffff));

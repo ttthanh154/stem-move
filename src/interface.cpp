@@ -11,9 +11,9 @@ void App::settings(){
     icon(Icon::X,1296,92,31,lime);
     auto option=[&](string label,float x,float y,float w,bool chosen,bool enabled=true) {
         bool over=enabled && hit(x,y,w,57);
-        rect(x,y,w,57,chosen?rgb(0x2b3727):over?rgb(0x272f46):rgb(0x1d2434),9,
-             chosen?lime:over?rgb(0x475774):rgb(0x2e3648),chosen?2:1);
-        text(label,x+w/2,y+28,26,!enabled?rgb(0x70788d):chosen?lime:white);
+        rect(x,y,w,57,chosen?rgb(0xbad8ff,39):rgb(0xe3eeff,over?42:16),9,
+             chosen?opacity(lime,163):rgb(0xe3eeff,over?128:35),chosen?2:1);
+        text(label,x+w/2,y+28,26,chosen?lime:!enabled?rgb(0x96a1ba):white);
         if(over && clicked && !chosen){sound(Sound::Select);return true;}
         return false;
     };
@@ -35,7 +35,7 @@ void App::settings(){
         circle(x+w-(flag?22:56),y+28,15,flag?rgb(0x111722):white);
     };
     auto adjust=[&](float x,float y,int& value,int hi,int lo,string unit){
-        rect(x,y,264,58,rgb(0x0a101c),10,rgb(0x303c54),1.5f);
+        rect(x,y,264,58,rgb(0x05091b,99),10,rgb(0xe3eeff,52),1.5f);
         for(float dx:{58,206})line(x+dx,y+13,x+dx,y+45,mutedLine,1.25f);
         for(int d:{-1,1}){
             float a=x+(d<0?0:206);
@@ -70,7 +70,7 @@ void App::settings(){
         text("Giữ vị trí để chọn",299,576,30,white,0);
         for(int t=1;t<=3;t++)
             if(option(to_string(t)+" giây",624+232*(t-1),547,213,o.hold==t))o.hold=t;
-        toggle("Trộn câu hỏi",299,645,404,o.shuffle);
+        toggle("Trộn câu và đáp án",299,645,404,o.shuffle);
         toggle("Âm thanh",881,645,420,o.audio);
     } else {
         if(option("Webcam / USB",298,252,484,!o.phone))o.phone=false;
@@ -80,7 +80,7 @@ void App::settings(){
             if(button("Tìm lại",1111,336,190,54,false,Icon::Restart)){
                 refresh();o.camera=cameras.empty()?"":cameras[selected].name;
             }
-            rect(298,406,1003,73,rgb(0x0b101c),10,rgb(0x384157),2);
+            rect(298,406,1003,73,rgb(0x05091b,112),10,rgb(0xe3eeff,61),2);
             for(int side:{-1,1}){
                 float x=800+461*side;
                 bool enabled=cameras.size()>1;

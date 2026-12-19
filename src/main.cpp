@@ -59,7 +59,7 @@ void App::init(bool headless) {
     style.Colors[ImGuiCol_FrameBgActive]={.075f,.09f,.16f,1};
     style.Colors[ImGuiCol_Text]={1,1,1,1};
     style.Colors[ImGuiCol_TextDisabled]={.55f,.71f,.91f,1};
-    tex("mascot");
+    tex("appIcon");
     if(!testing) {SDL_MaximizeWindow(win);SDL_ShowWindow(win);}
 }
 void App::beginQuiz() {
@@ -168,6 +168,9 @@ void App::event(SDL_Event& e) {
             break;
         }
         if(panel==Panel::Editor || ImGui::GetIO().WantTextInput)break;
+        if(k==SDLK_R && live() && !demo && !(e.key.mod&(SDL_KMOD_CTRL|SDL_KMOD_ALT|SDL_KMOD_GUI))) {
+            choosePlayer();break;
+        }
         bool accept=k==SDLK_RETURN || k==SDLK_KP_ENTER;
         if(panel==Panel::Home){
             if(accept || k==SDLK_SPACE)activate(menuIndex);
@@ -238,7 +241,7 @@ void App::draw() {
         if(panel==Panel::Home)splash();
         else if(panel==Panel::Result)results();
         else {
-            dl->AddRectFilled({0,0},io.DisplaySize,rgb(0x070913,125));
+            dl->AddRectFilled({0,0},io.DisplaySize,rgb(0x070913,51));
             if(panel==Panel::Editor)editor();
             else if(panel==Panel::Settings)settings();
             else overlay();

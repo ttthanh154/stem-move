@@ -202,13 +202,18 @@ const scene=legs+arms+group('translate(415,474) rotate(-9)',suit)+raisedKnee+gro
 const render=(w,scene)=>new Resvg(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${w}" viewBox="0 0 800 800" stroke-linecap="round" stroke-linejoin="round">${defs}${scene}</svg>`).render().asPng()
 fs.writeFileSync(asset('../assets/art/mascot.png'),render(800,scene))
 // Modern ICO images carry embedded PNG data, including true alpha edges.
+// The window and installer use the same helmet and vector monogram.
+const badge=`<path d="M-63-141H55L45-89H-53Z" fill="white" stroke="#07409e" stroke-width="2"/>
+  <g transform="translate(-46 -137) scale(.14) translate(-74 -448)" fill="#073572" fill-rule="evenodd">${py}</g>`
+const icon=group('translate(396,472) scale(1.80) rotate(-7)',head+badge)
+fs.writeFileSync(asset('../assets/art/appIcon.png'),render(96,icon))
 const sizes=[16,24,32,48,64,128,256]
 const header=Buffer.alloc(6+16*sizes.length)
 header.writeUInt16LE(1,2)
 header.writeUInt16LE(sizes.length,4)
 let offset=header.length
 const layers=sizes.map((w,i)=>{
-  const png=render(w,group('translate(396,472) scale(1.80) rotate(-7)',head))
+  const png=render(w,icon)
   const at=6+16*i
   header[at]=header[at+1]=w&255
   header.writeUInt16LE(1,at+4)
