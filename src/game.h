@@ -5,7 +5,7 @@
 
 struct Options {
     int seconds=15, count=10, hold=2;
-    bool shuffle=false, mirror=true, audio=true, sample=false, phone=false;
+    bool shuffle=true, mirror=true, audio=true, sample=false, phone=false;
     string camera;
     // Deliberately not persisted: the endpoint can contain private LAN information.
     string endpoint;
@@ -19,6 +19,7 @@ int playerLane(const Detection&,int previous=-1);
 
 struct Quiz {
     Deck order;
+    std::vector<int> source;
     Phase phase=Phase::Align;
     int index=0, points=0, choice=-1, zone=-1;
     float time=0, remaining=0, progress=0;
@@ -29,7 +30,7 @@ struct Quiz {
     float anchor=.5f;
     bool correct() const {return choice==order.at(index).key;}
     const Question& q() const {return order.at(index);}
-    void begin(const Deck&,const Options&);
+    void begin(const Deck&,const Options&,const DrawHistory& history={});
     void next(const Detection&);
     void update(float dt,const Detection& person,bool fresh);
     void cancelHold();

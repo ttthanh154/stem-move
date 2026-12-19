@@ -29,6 +29,10 @@ struct App {
     bool running=true, hovered=false, clicked=false, minimized=false, active=true, testing=false;
     Options options;
     Quiz game;
+    DrawHistory history;
+    fs::path historyPath;
+    void beginQuiz();
+    void rememberQuestions();
     Deck deck, sample, saved, draft, imported;
     bool dialog=false;
     string filePath;

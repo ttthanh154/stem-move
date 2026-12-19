@@ -62,7 +62,22 @@ void App::init(bool headless) {
     tex("mascot");
     if(!testing) {SDL_MaximizeWindow(win);SDL_ShowWindow(win);}
 }
+void App::beginQuiz() {
+    rememberQuestions();
+    historyPath=home/(options.sample?"sample-shuffle.json":"shuffle.json");
+    if(options.shuffle) history=storage::history(historyPath,deck);
+    game.begin(deck,options,history);
+}
+void App::rememberQuestions() {
+    // Only consume questions already displayed, once per round.
+    if(game.source.empty() || game.phase==Phase::Align || game.phase==Phase::Countdown) return;
+    history.record(game.source,game.index+1);
+    game.source.clear();
+    try {storage::write(historyPath,history);}
+    catch(const std::exception&){notify("Không lưu được lịch sử trộn câu hỏi.");}
+}
 void App::shutdown() {
+    rememberQuestions();
     disconnect();
     if(outline)SDL_DestroyTexture(outline);
     if(retired)SDL_DestroyTexture(retired);
@@ -90,10 +105,10 @@ void App::fullscreen() {
 void App::showMenu(){
     disconnect();
     panel=Panel::Home;menuIndex=0;keyboard=true;confirm=Action::None;
-    toast=0;sound(Sound::Select);
+    toast=0;rememberQuestions();sound(Sound::Select);
 }
 void App::enterSettings(int page){
-    disconnect();panel=Panel::Settings;tab=page;toast=0;confirm=Action::None;
+    disconnect();panel=Panel::Settings;tab=page;toast=0;rememberQuestions();confirm=Action::None;
     if(tab==1) refresh();
 }
 void App::activate(int i) {
@@ -174,7 +189,7 @@ void App::event(SDL_Event& e) {
         else if(panel==Panel::Result && accept)connect(false,demo);
         else if(panel==Panel::Fault && accept)connect(preview,false,resuming);
         else if(panel==Panel::Preview && accept && playerLane(person)>=0){
-            panel=Panel::Play;preview=false;game.begin(deck,options);
+            panel=Panel::Play;preview=false;beginQuiz();
         }
         break;
     }

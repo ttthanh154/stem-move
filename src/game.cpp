@@ -2,6 +2,7 @@
 #include "json.hpp"
 #include <fstream>
 #include <random>
+#include <numeric>
 using nlohmann::json;
 Options readOptions(const fs::path& path) {
     Options o;
@@ -12,7 +13,7 @@ Options readOptions(const fs::path& path) {
         o.seconds=std::clamp(data.value("seconds",15),5,120);
         o.count=std::clamp(data.value("count",10),1,maxQuestions);
         o.hold=std::clamp(data.value("hold",2),1,3);
-        o.shuffle=data.value("shuffle",false);
+        o.shuffle=data.value("shuffle",o.shuffle);
         o.mirror=data.value("mirror",true);
         o.audio=data.value("audio",true);
         o.sample=data.value("sample",false);
@@ -29,14 +30,44 @@ bool writeOptions(const fs::path& path,const Options& o) {
         f.close();return bool(f);
     } catch(...) {return false;}
 }
-void Quiz::begin(const Deck& deck,const Options& o) {
-    *this=Quiz{};
-    order=deck;
-    if(o.shuffle) {
-        std::mt19937 rng(std::random_device{}());
-        std::shuffle(order.begin(),order.end(),rng);
+void DrawHistory::record(const std::vector<int>& order,int shown) {
+    if(!total || shown<=0 || shown>int(order.size())) return;
+    previous.assign(order.begin(),order.begin()+shown);
+    for(int index:previous) {
+        cycle.push_back(index);
+        if(int(cycle.size())==total) cycle.clear();
     }
-    if(order.size()>size_t(o.count)) order.resize(o.count);
+}
+
+void Quiz::begin(const Deck& deck, const Options& o, const DrawHistory& history) {
+    *this=Quiz{};
+    if(deck.empty()) return;
+    int total=int(deck.size()), n=std::clamp(o.count,1,total);
+    if(o.shuffle) {
+        static thread_local std::mt19937 rng(std::random_device{}());
+        source.resize(total);
+        std::iota(source.begin(),source.end(),0);
+        std::shuffle(source.begin(),source.end(),rng);
+        if(history.total==total && !history.previous.empty()) {
+            // Preserve randomness within each group. Exhaust unseen questions
+            // first, then fill a partial final round from earlier rounds.
+            std::vector<int> rank(total);
+            for(int i:history.cycle) rank[i]=2;
+            for(int i:history.previous) ++rank[i];
+            std::stable_sort(source.begin(),source.end(),[&](int a,int b){return rank[a]<rank[b];});
+            // A full-deck quiz necessarily shares all its questions. Avoid
+            // opening on the same question or the one that just finished.
+            auto other=std::find_if(source.begin(),source.end(),[&](int i){
+                return rank[i]==rank[source.front()] && i!=history.previous.front() && i!=history.previous.back();
+            });
+            if(other!=source.end()) std::iter_swap(source.begin(),other);
+            else if(total>1 && source.front()==history.previous.front() && rank[source[1]]==rank[source[0]])
+                std::swap(source[0],source[1]);
+        }
+        source.resize(n);
+        order.reserve(n);
+        for(int i:source) order.push_back(deck[i]);
+    } else order.assign(deck.begin(),deck.begin()+n);
     seconds=o.seconds;hold=o.hold;remaining=float(seconds);
 }
 int Quiz::lane(float x,int previous) {

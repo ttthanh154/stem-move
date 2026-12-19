@@ -18,7 +18,7 @@ void App::connect(bool testOnly,bool simulate,bool resumeRound) {
     disconnect();
     preview=testOnly;demo=simulate;resuming=resumeRound;
     fault.clear();toast=0;
-    if(!resuming)game.begin(deck,options);
+    if(!resuming)beginQuiz();
     if(!demo) {
         if(options.phone) {
             if(!phone.open(options.endpoint)) {failure(phone.error);return;}
@@ -144,6 +144,7 @@ void App::playTick(float dt,bool fresh) {
     int last=game.zone,tick=int(std::ceil(game.remaining)),beat=int(game.time);
     game.update(dt,person,fresh);
     if(game.phase==Phase::End) {
+        rememberQuestions();
         panel=Panel::Result;disconnect();sound(Sound::Win);
     } else if(game.phase==Phase::Reveal && state!=Phase::Reveal) {
         sound(game.correct()?Sound::Right:Sound::Wrong,game.choice<0?1:game.choice);

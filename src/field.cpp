@@ -225,7 +225,7 @@ void App::hud(float left,float width){
         if(preview){
             if(button("Quay lại",28,80,174,54,false,Icon::Left)){enterSettings(1);return;}
             if(button("Chơi ngay",1343,36,223,66,ready,Icon::Next,ready)){
-                preview=false;panel=Panel::Play;game.begin(deck,options);return;
+                preview=false;panel=Panel::Play;beginQuiz();return;
             }
         }else if(!resuming && game.phase==Phase::Countdown) {
             float t=game.time-std::floor(game.time);

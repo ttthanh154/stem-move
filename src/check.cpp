@@ -59,6 +59,43 @@ int App::runTests(const fs::path& path) {
         if(!pass)throw std::runtime_error(msg);
         ++checks;
     };
+    check(options.shuffle,"Shuffle by default");
+    {
+        Deck bank;
+        for(int i=0;i<137;i++) {
+            auto q=sample[i%sample.size()];
+            q.text=std::to_string(i)+" "+q.text;
+            bank.push_back(q);
+        }
+        auto original=deck;
+        deck=bank;options.count=15;
+        beginQuiz();game.phase=Phase::Countdown;beginQuiz();
+        check(history.cycle.empty(),"Countdown consumes no questions");
+        std::array<bool,137> seen{};
+        int total=0;
+        for(int round=0;round<40;round++) {
+            beginQuiz();
+            check(game.order.size()==15,"Selected count");
+            game.next({});
+            for(int j=0;j<15;j++) {
+                int id=game.source.at(j);
+                check(!seen.at(id) && game.q()==bank.at(id),"Unique cycle and matching answers");
+                check(std::find(history.previous.begin(),history.previous.end(),id)==history.previous.end(),"Avoid adjacent repeat");
+                seen[id]=true;
+                if(++total%137==0) seen.fill(false);
+                game.update(121,{},false);game.update(3,{},false);
+            }
+            rememberQuestions();
+            if(round==8)check(history.cycle.size()==135,"Two unseen questions remain");
+        }
+        beginQuiz();game.next({});showMenu();
+        check(storage::history(historyPath,deck).previous.size()==1,"Early exit records one question");
+        std::swap(deck[0],deck[1]);
+        check(storage::history(historyPath,deck).cycle.empty(),"Changed deck starts fresh");
+        fs::remove(historyPath);
+        deck=original;game=Quiz{};options=Options{};
+    }
+    options.shuffle=false; // Scripted inputs below follow the sample order.
     auto snap=[&](string name) {
         // Inspect settled controls, not the first frame of a scene fade.
         lastScene=panel;sceneAge=.7f;
@@ -213,7 +250,7 @@ int App::runTests(const fs::path& path) {
     observe({},false);check(!person.found(),"An absent detection clears the live position");
     for(int fps:{20,30,60})for(int hold:{1,2,3}){
         Quiz q;
-        Options o;o.seconds=25;o.count=3;o.hold=hold;
+        Options o;o.shuffle=false;o.seconds=25;o.count=3;o.hold=hold;
         auto advance=[&](float seconds,const Detection& d,bool live=true){
             for(int i=0;i<int(seconds*fps);i++)q.update(1.f/fps,d,live && !(i%(fps/10)));
         };
@@ -364,7 +401,7 @@ int App::runTests(const fs::path& path) {
     check(prefs.seconds==30 && prefs.hold==1 && prefs.sample && !prefs.audio && !prefs.phone &&
           prefs.endpoint.empty(),"Persist only user options");
     check(panel==Panel::Home,"Return home");
-    options=Options{};options.count=2;options.hold=1;
+    options=Options{};options.shuffle=false;options.count=2;options.hold=1;
     click(326,816);check(panel==Panel::Play && demo,"Trial");
     auto steps=[&](int n){for(int i=0;i<n;i++)update(1.f/30);};
     steps(47);snap("countdown");steps(86);snap("question");

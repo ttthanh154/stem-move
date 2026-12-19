@@ -1,4 +1,6 @@
-# Giải đố “Trí lực” 1.3.1 · PY Talents
+# Giải đố “Trí lực” 1.3.2 · PY Talents
+
+**Bản 1.3.2** ghi nhớ câu đã hiện giữa các lượt chơi. Vào **Cài đặt → Trò chơi → Trộn câu hỏi** để bật. Game bật trộn khi cài mới và giữ lựa chọn cũ khi nâng cấp. Mỗi vòng dùng hết các câu trong đề trước khi trộn lại. Ví dụ, với bộ 137 câu và 15 câu mỗi lượt, 9 lượt trọn vẹn đầu tiên có 135 câu khác nhau. Lượt thứ 10 bắt đầu bằng 2 câu còn lại. Lịch sử đề mẫu và đề riêng được lưu tách biệt. Tắt trộn để chơi theo thứ tự đã soạn.
 
 Giải đố “Trí lực” là tên mới của **STEM Move**. Đây là trò chơi đố vui vận động bằng tiếng Việt cho một người trên Windows và Linux x64. **Đọc câu hỏi, di chuyển sang ô A, B hoặc C rồi giữ vị trí để chọn.**
 
